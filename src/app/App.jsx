@@ -1,13 +1,30 @@
 
+import { lazy, Suspense } from "react";
+
 import useAuthSession from "../features/authentication/useAuthSession";
-import Dashboard from "../features/dashboard/Dashboard";
-import FamilyCalendar from "../features/family-calendar/FamilyCalendar";
-import TasksChoresPage from "../features/tasks/TasksChores";
-import SettingsPage from "../features/settings/SettingsPage";
-import ModulePlaceholder from "../shared/components/ModulePlaceholder";
+import LoginScreen from "../features/authentication/LoginScreen";
 import { navigation } from "./navigation/navigation";
 import AppLayout from "./layout/AppLayout";
-import LoginScreen from "../features/authentication/LoginScreen";
+
+const Dashboard = lazy(() =>
+  import("../features/dashboard/Dashboard")
+);
+
+const FamilyCalendar = lazy(() =>
+  import("../features/family-calendar/FamilyCalendar")
+);
+
+const TasksChoresPage = lazy(() =>
+  import("../features/tasks/TasksChores")
+);
+
+const SettingsPage = lazy(() =>
+  import("../features/settings/SettingsPage")
+);
+
+const ModulePlaceholder = lazy(() =>
+  import("../shared/components/ModulePlaceholder")
+);
 
 function App() {
   const {
@@ -36,43 +53,41 @@ function App() {
     <AppLayout
       householdInfo={householdInfo}
       onSignOut={handleSignOut}
-      renderPage={({ activePage, navigateTo, today }) => {
-        if (activePage === "dashboard") {
-          return (
+      renderPage={({ activePage, navigateTo, today }) => (
+        <Suspense
+          fallback={
+            <div className="auth-loading">
+              <p>Loading your Family Hub page...</p>
+            </div>
+          }
+        >
+          {activePage === "dashboard" ? (
             <Dashboard
               today={today}
               navigateTo={navigateTo}
               householdId={householdInfo.household.id}
             />
-          );
-        }
-
-        if (activePage === "tasks") {
-          return (
-            <TasksChoresPage householdId={householdInfo.household.id} />
-          );
-        }
-
-        if (activePage === "calendar") {
-          return (
+          ) : activePage === "tasks" ? (
+            <TasksChoresPage
+              householdId={householdInfo.household.id}
+            />
+          ) : activePage === "calendar" ? (
             <FamilyCalendar
               householdId={householdInfo.household.id}
               userId={householdInfo.user.id}
             />
-          );
-        }
-
-        if (activePage === "settings") {
-          return <SettingsPage householdId={householdInfo.household.id} />;
-        }
-
-        return (
-          <ModulePlaceholder
-            page={navigation.find((item) => item.id === activePage)}
-            navigateTo={navigateTo}
-          />
-        );
-      }}
+          ) : activePage === "settings" ? (
+            <SettingsPage
+              householdId={householdInfo.household.id}
+            />
+          ) : (
+            <ModulePlaceholder
+              page={navigation.find((item) => item.id === activePage)}
+              navigateTo={navigateTo}
+            />
+          )}
+        </Suspense>
+      )}
     />
   );
 }

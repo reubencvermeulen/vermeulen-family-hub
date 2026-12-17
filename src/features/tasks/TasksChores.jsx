@@ -1,6 +1,6 @@
 
 import React, { useEffect, useMemo, useState } from "react";
-import { getFamilyProfiles } from "./services/household/familyProfileService";
+import { getFamilyProfiles } from "../../services/household/familyProfileService";
 import {
   getHouseholdTasksWithCompletions,
   createHouseholdTask,
@@ -9,7 +9,7 @@ import {
   completeTaskOccurrence,
   undoTaskCompletion,
   isTaskScheduledForDate,
-} from "./services/household/taskService";
+} from "../../services/household/taskService";
 
 function getDateKey(date = new Date()) {
   const year = date.getFullYear();

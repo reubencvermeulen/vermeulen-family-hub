@@ -4,7 +4,7 @@ import { getCurrentHousehold } from "../services/household/householdService";
 import LoginScreen from "../features/authentication/LoginScreen";
 import Dashboard from "../features/dashboard/Dashboard";
 import FamilyCalendar from "../features/family-calendar/FamilyCalendar";
-import TasksChoresPage from "../TasksChores";
+import TasksChoresPage from "../features/tasks/TasksChores";
 import SettingsPage from "../features/settings/SettingsPage";
 import ModulePlaceholder from "../shared/components/ModulePlaceholder";
 import { navigation } from "./navigation/navigation";

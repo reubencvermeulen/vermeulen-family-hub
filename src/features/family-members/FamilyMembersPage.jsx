@@ -6,6 +6,7 @@ import {
   updateFamilyProfile,
 } from "../../services/household/familyProfileService";
 import { getNextBirthday } from "../../shared/utilities/familyDates";
+import "./family-members.css";
 
 function FamilyMembersPage({ householdId, onBack }) {
   const avatarOptions = [

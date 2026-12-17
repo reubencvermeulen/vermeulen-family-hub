@@ -1,5 +1,6 @@
 import React from "react";
 import { TaskDashboardWidget } from "../tasks/TasksChores";
+import "./dashboard.css";
 
 function Dashboard({ today, navigateTo, householdId }) {
   return (

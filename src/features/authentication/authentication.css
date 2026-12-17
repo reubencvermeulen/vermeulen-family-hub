@@ -1,0 +1,238 @@
+
+/* ========================================
+   LOGIN SCREEN
+======================================== */
+
+.login-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 20px;
+  background: #f6f7f5;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 440px;
+  padding: 42px;
+  background: #ffffff;
+  border: 1px solid #e5e9e4;
+  border-radius: 18px;
+  box-shadow: 0 12px 40px rgba(45, 70, 52, 0.07);
+}
+
+.login-brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 42px;
+}
+
+.login-brand .brand-icon {
+  width: 46px;
+  height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 13px;
+  background: #355c4a;
+  color: #ffffff;
+  font-family: Georgia, serif;
+  font-size: 25px;
+}
+
+.login-brand .brand-text {
+  display: flex;
+  flex-direction: column;
+  color: #34453a;
+}
+
+.login-brand .brand-text strong {
+  font-family: Georgia, serif;
+  font-size: 20px;
+}
+
+.login-brand .brand-text span {
+  margin-top: 2px;
+  color: #829087;
+  font-size: 13px;
+}
+
+.login-heading {
+  margin-bottom: 30px;
+  text-align: center;
+}
+
+.login-heading .eyebrow {
+  margin-bottom: 12px;
+  color: #718a76;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.8px;
+}
+
+.login-heading h1 {
+  margin: 0 0 12px;
+  color: #34453a;
+  font-family: Georgia, serif;
+  font-size: 34px;
+  font-weight: 400;
+}
+
+.login-heading p {
+  margin: 0 auto;
+  max-width: 310px;
+  color: #7b887e;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+}
+
+.login-form > label {
+  margin: 0 0 8px;
+  color: #46584a;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.login-form > input {
+  width: 100%;
+  height: 48px;
+  margin-bottom: 22px;
+  padding: 0 14px;
+  border: 1px solid #dfe5df;
+  border-radius: 8px;
+  background: #fbfcfa;
+  color: #34453a;
+  font: inherit;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.login-form > input:focus {
+  border-color: #78947d;
+  box-shadow: 0 0 0 3px rgba(120, 148, 125, 0.12);
+}
+
+.login-form > input::placeholder {
+  color: #a5aea6;
+}
+
+.login-options {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: -2px 0 22px;
+}
+
+.remember-option {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #647268;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.remember-option input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: #355c4a;
+  cursor: pointer;
+}
+
+.login-button {
+  width: 100%;
+  min-height: 49px;
+  justify-content: center;
+  font-size: 14px;
+}
+
+.login-button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.login-error {
+  margin: 0 0 18px;
+  padding: 12px 14px;
+  border: 1px solid #edceca;
+  border-radius: 8px;
+  background: #fff7f5;
+  color: #a3483e;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.login-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 30px;
+  color: #8a978c;
+  font-size: 12px;
+}
+
+.login-footer span {
+  color: #78947d;
+}
+
+.login-page-footer {
+  margin-top: 28px;
+  color: #9aa49b;
+  font-size: 12px;
+  letter-spacing: 0.3px;
+}
+
+.auth-loading {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  background: #f6f7f5;
+  color: #7b887e;
+  font-size: 14px;
+}
+
+.auth-loading .brand-icon {
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 13px;
+  background: #355c4a;
+  color: white;
+  font-family: Georgia, serif;
+  font-size: 25px;
+}
+
+@media (max-width: 520px) {
+  .login-page {
+    padding: 20px 16px;
+  }
+
+  .login-card {
+    padding: 32px 24px;
+  }
+
+  .login-brand {
+    margin-bottom: 34px;
+  }
+
+  .login-heading h1 {
+    font-size: 30px;
+  }
+}

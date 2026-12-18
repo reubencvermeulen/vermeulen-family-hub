@@ -1,4 +1,3 @@
-
 import { supabase } from "../supabase/client";
 
 // Load the household's calendar categories.
@@ -9,19 +8,12 @@ export async function getCalendarCategories(householdId) {
     .eq("household_id", householdId)
     .order("sort_order", { ascending: true });
 
-  if (error) {
-    throw error;
-  }
-
-  return data;
+  if (error) throw error;
+  return data || [];
 }
 
-// Load events that overlap the selected date range.
-export async function getCalendarEvents(
-  householdId,
-  startDate,
-  endDate
-) {
+// Load events that overlap a selected date range.
+export async function getCalendarEvents(householdId, startDate, endDate) {
   const { data, error } = await supabase
     .from("calendar_events")
     .select("*")
@@ -31,11 +23,61 @@ export async function getCalendarEvents(
     .order("start_date", { ascending: true })
     .order("start_time", { ascending: true, nullsFirst: true });
 
-  if (error) {
-    throw error;
+  if (error) throw error;
+  return data || [];
+}
+
+// Load all event data needed to correctly expand recurring series.
+// We intentionally load all events, including older recurring roots.
+export async function getCalendarEventData(householdId) {
+  const [eventResult, exceptionResult] = await Promise.all([
+    supabase
+      .from("calendar_events")
+      .select("*")
+      .eq("household_id", householdId),
+
+    supabase
+      .from("calendar_event_exceptions")
+      .select("*")
+      .eq("household_id", householdId),
+  ]);
+
+  if (eventResult.error) throw eventResult.error;
+  if (exceptionResult.error) throw exceptionResult.error;
+
+  const events = eventResult.data || [];
+  const eventIds = events.map((event) => event.id);
+
+  let participants = [];
+
+  if (eventIds.length > 0) {
+    const { data, error } = await supabase
+      .from("calendar_event_participants")
+      .select("event_id, profile_id")
+      .eq("household_id", householdId)
+      .in("event_id", eventIds);
+
+    if (error) throw error;
+    participants = data || [];
   }
 
-  return data;
+  const participantsByEvent = {};
+
+  for (const participant of participants) {
+    if (!participantsByEvent[participant.event_id]) {
+      participantsByEvent[participant.event_id] = [];
+    }
+
+    participantsByEvent[participant.event_id].push(
+      participant.profile_id
+    );
+  }
+
+  return {
+    events,
+    exceptions: exceptionResult.data || [],
+    participantsByEvent,
+  };
 }
 
 // Create a new calendar event.
@@ -45,9 +87,7 @@ export async function createCalendarEvent(event) {
     error: userError,
   } = await supabase.auth.getUser();
 
-  if (userError) {
-    throw userError;
-  }
+  if (userError) throw userError;
 
   if (!user) {
     throw new Error("You must be signed in to create an event.");
@@ -62,10 +102,7 @@ export async function createCalendarEvent(event) {
     .select()
     .single();
 
-  if (error) {
-    throw error;
-  }
-
+  if (error) throw error;
   return data;
 }
 
@@ -83,10 +120,7 @@ export async function updateCalendarEvent(
     .select()
     .single();
 
-  if (error) {
-    throw error;
-  }
-
+  if (error) throw error;
   return data;
 }
 
@@ -98,7 +132,53 @@ export async function deleteCalendarEvent(eventId, householdId) {
     .eq("id", eventId)
     .eq("household_id", householdId);
 
-  if (error) {
-    throw error;
-  }
+  if (error) throw error;
+}
+
+// Replace the participant list for an event.
+export async function replaceCalendarEventParticipants(
+  householdId,
+  eventId,
+  participantIds
+) {
+  const { error: deleteError } = await supabase
+    .from("calendar_event_participants")
+    .delete()
+    .eq("household_id", householdId)
+    .eq("event_id", eventId);
+
+  if (deleteError) throw deleteError;
+
+  const uniqueIds = [...new Set(participantIds || [])];
+
+  if (uniqueIds.length === 0) return;
+
+  const { error: insertError } = await supabase
+    .from("calendar_event_participants")
+    .insert(
+      uniqueIds.map((profileId) => ({
+        household_id: householdId,
+        event_id: eventId,
+        profile_id: profileId,
+      }))
+    );
+
+  if (insertError) throw insertError;
+}
+
+// Save an exception for one occurrence in a recurring series.
+export async function saveCalendarEventException(exception) {
+  const { error } = await supabase
+    .from("calendar_event_exceptions")
+    .upsert(
+      {
+        ...exception,
+        updated_at: new Date().toISOString(),
+      },
+      {
+        onConflict: "series_event_id,occurrence_date",
+      }
+    );
+
+  if (error) throw error;
 }

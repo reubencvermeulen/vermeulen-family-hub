@@ -100,17 +100,22 @@ function FamilyCalendar({ householdId, userId }) {
   }, [setError]);
 
   function openAddForm(date = selectedDate) {
-    setEditingEvent(null);
-    setEditScope("occurrence");
+  setEditingEvent(null);
+  setEditScope("occurrence");
 
-    setFormData({
-      ...emptyEventForm(date, creatorProfile?.id),
-      category_id: categories[0]?.id || "",
-    });
+  const otherCategory = categories.find(
+    (category) => category.name?.trim().toLowerCase() === "other"
+  );
 
-    setError("");
-    setShowForm(true);
-  }
+  setFormData({
+    ...emptyEventForm(date, null),
+    category_id: otherCategory?.id || "",
+    participant_ids: [],
+  });
+
+  setError("");
+  setShowForm(true);
+}
 
   function openEditForm(event) {
     if (event._birthday) return;

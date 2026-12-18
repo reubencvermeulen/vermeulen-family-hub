@@ -429,3 +429,65 @@
     min-width: 90px;
   }
 }
+
+/* ========================================
+   UPCOMING EVENTS DASHBOARD WIDGET
+======================================== */
+
+.upcoming-events-widget {
+  min-height: 250px;
+  font-family: inherit;
+}
+
+.dashboard-upcoming-event-list {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  margin-top: 7px;
+}
+
+.dashboard-upcoming-event {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.dashboard-event-icon {
+  display: grid;
+  flex: 0 0 32px;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: #f1f5f0;
+  font-size: 16px;
+}
+
+.dashboard-event-details {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.dashboard-event-name {
+  overflow: hidden;
+  color: #405347;
+  font-size: 12px;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dashboard-event-date {
+  color: #849087;
+  font-size: 10px;
+}
+
+@media (max-width: 700px) {
+  .upcoming-events-widget {
+    min-height: 0;
+  }
+}

@@ -4,6 +4,7 @@ import {
   TasksDashboardWidget,
 } from "../tasks/TaskDashboardWidgets";
 import "./dashboard.css";
+import UpcomingEventsWidget from "./UpcomingEventsWidget";
 
 function Dashboard({ today, navigateTo, householdId }) {
   return (
@@ -36,15 +37,10 @@ function Dashboard({ today, navigateTo, householdId }) {
              navigateTo={navigateTo}
             />
 
-          <button className="dashboard-widget" onClick={() => navigateTo("calendar")}>
-            <div className="widget-top">
-              <div className="module-icon">▦</div>
-              <span className="widget-link">View calendar →</span>
-            </div>
-            <div className="widget-title">Upcoming Events</div>
-            <p>Family appointments, activities and important dates.</p>
-            <div className="widget-status">Family Calendar</div>
-          </button>
+          <UpcomingEventsWidget
+            householdId={householdId}
+            navigateTo={navigateTo}
+          />
 
           <button className="dashboard-widget" onClick={() => navigateTo("kitchen")}>
             <div className="widget-top">

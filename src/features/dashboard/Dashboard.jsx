@@ -1,5 +1,8 @@
 import React from "react";
-import { TaskDashboardWidget } from "../tasks/TasksChores";
+import {
+  ChoresDashboardWidget,
+  TasksDashboardWidget,
+} from "../tasks/TaskDashboardWidgets";
 import "./dashboard.css";
 
 function Dashboard({ today, navigateTo, householdId }) {
@@ -28,10 +31,10 @@ function Dashboard({ today, navigateTo, householdId }) {
           </div>
         </div>
         <div className="widget-grid">
-          <TaskDashboardWidget
+          <ChoresDashboardWidget
             householdId={householdId}
-            navigateTo={navigateTo}
-          />
+             navigateTo={navigateTo}
+            />
 
           <button className="dashboard-widget" onClick={() => navigateTo("calendar")}>
             <div className="widget-top">
@@ -53,15 +56,10 @@ function Dashboard({ today, navigateTo, householdId }) {
             <div className="widget-status">Family Kitchen</div>
           </button>
 
-          <button className="dashboard-widget" onClick={() => navigateTo("tasks")}>
-            <div className="widget-top">
-              <div className="module-icon">✦</div>
-              <span className="widget-link">View reminders →</span>
-            </div>
-            <div className="widget-title">Family Reminders</div>
-            <p>Helpful reminders and things your family needs to remember.</p>
-            <div className="widget-status">Tasks & Chores</div>
-          </button>
+          <TasksDashboardWidget
+            householdId={householdId}
+            navigateTo={navigateTo}
+          />
         </div>
       </section>
 

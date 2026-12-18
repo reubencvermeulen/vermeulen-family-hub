@@ -37,6 +37,28 @@ export async function getTaskCompletions(householdId, startDate, endDate) {
   return data ?? [];
 }
 
+
+/**
+ * Load all completion records for a selected set of tasks.
+ * Used by the Dashboard to identify completed one-time tasks,
+ * including tasks whose due dates are in the past.
+ */
+export async function getTaskCompletionsForTasks(householdId, taskIds) {
+  if (!taskIds?.length) return [];
+
+  const { data, error } = await supabase
+    .from(COMPLETIONS_TABLE)
+    .select("*")
+    .eq("household_id", householdId)
+    .in("task_id", taskIds);
+
+  if (error) throw error;
+
+  return data ?? [];
+}
+
+
+
 /**
  * Load tasks and their completion records together.
  */

@@ -10,6 +10,10 @@ const Dashboard = lazy(() =>
   import("../features/dashboard/Dashboard")
 );
 
+const KitchenPage = lazy(() =>
+  import("../features/kitchen/Kitchen")
+);
+
 const FamilyCalendar = lazy(() =>
   import("../features/family-calendar/FamilyCalendar")
 );
@@ -71,6 +75,12 @@ function App() {
             <TasksChoresPage
               householdId={householdInfo.household.id}
             />
+            
+          ) : activePage === "kitchen" ? (
+            <KitchenPage
+               householdId={householdInfo.household.id}
+             />
+            
           ) : activePage === "calendar" ? (
             <FamilyCalendar
               householdId={householdInfo.household.id}

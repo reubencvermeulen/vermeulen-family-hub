@@ -1,0 +1,957 @@
+.kitchen-page {
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 8px 0 36px;
+  color: #34453a;
+}
+
+.kitchen-page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 28px;
+}
+
+.kitchen-eyebrow {
+  margin-bottom: 8px;
+  color: #849187;
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 1.5px;
+}
+
+.kitchen-page-header h1,
+.kitchen-recipe-heading h2 {
+  margin: 0;
+  color: #2d4035;
+  font-size: clamp(25px, 3vw, 32px);
+  font-weight: 700;
+  letter-spacing: -0.8px;
+}
+
+.kitchen-page-header p {
+  margin: 8px 0 0;
+  color: #7d8980;
+  font-size: 14px;
+}
+
+.kitchen-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 190px));
+  gap: 14px;
+  margin-bottom: 26px;
+}
+
+.kitchen-summary-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 17px 19px;
+  background: #fff;
+  border: 1px solid #e8ece7;
+  border-radius: 12px;
+}
+
+.kitchen-summary-label {
+  color: #879389;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.kitchen-summary-card strong {
+  color: #355c4a;
+  font-size: 27px;
+  line-height: 1;
+}
+
+.kitchen-meals-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 17px;
+}
+
+.kitchen-search {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  padding: 0 13px;
+  background: #fff;
+  border: 1px solid #e5eae5;
+  border-radius: 9px;
+}
+
+.kitchen-search span {
+  margin-right: 9px;
+  color: #849187;
+  font-size: 23px;
+}
+
+.kitchen-search input {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: #34453a;
+  font: inherit;
+  font-size: 13px;
+}
+
+.kitchen-search input:focus-visible {
+  outline: none;
+}
+
+.kitchen-meals-toolbar select {
+  width: 190px;
+  max-width: 42%;
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid #e5eae5;
+  border-radius: 9px;
+  background: #fff;
+  color: #526257;
+  font: inherit;
+  font-size: 13px;
+}
+
+.kitchen-results-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 13px;
+  color: #879389;
+  font-size: 12px;
+}
+
+.kitchen-results-heading button,
+.kitchen-back-button {
+  padding: 5px 0;
+  border: 0;
+  background: transparent;
+  color: #47735a;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.kitchen-meal-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 13px;
+}
+
+.kitchen-meal-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-width: 0;
+  min-height: 142px;
+  padding: 16px;
+  border: 1px solid #e7ece7;
+  border-radius: 12px;
+  background: #fff;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease,
+    transform 0.18s ease;
+}
+
+.kitchen-meal-card:hover {
+  transform: translateY(-2px);
+  border-color: #c9d8cc;
+  box-shadow: 0 5px 16px rgba(42, 69, 51, 0.06);
+}
+
+.kitchen-meal-card:focus-visible {
+  outline: 3px solid #9bb8a0;
+  outline-offset: 3px;
+}
+
+.kitchen-meal-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 15px;
+}
+
+.kitchen-meal-icon {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border-radius: 9px;
+  background: #edf3ee;
+  color: #47735a;
+  font-size: 17px;
+}
+
+.kitchen-meal-ingredient-count {
+  color: #89958c;
+  font-size: 10px;
+}
+
+.kitchen-meal-card h3 {
+  margin: 0 0 12px;
+  color: #34453a;
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+.kitchen-meal-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.kitchen-meal-card-meta span {
+  padding: 4px 8px;
+  border-radius: 5px;
+  background: #f1f5f1;
+  color: #68796c;
+  font-size: 10px;
+}
+
+.kitchen-status,
+.kitchen-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 230px;
+  padding: 30px;
+  border: 1px solid #e8ece7;
+  border-radius: 12px;
+  background: #fff;
+  color: #849187;
+  text-align: center;
+}
+
+.kitchen-status p,
+.kitchen-empty p {
+  margin: 12px 0 0;
+  font-size: 13px;
+}
+
+.kitchen-spinner {
+  width: 27px;
+  height: 27px;
+  border: 3px solid #e6eee7;
+  border-top-color: #47735a;
+  border-radius: 50%;
+  animation: kitchen-spin 0.8s linear infinite;
+}
+
+@keyframes kitchen-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.kitchen-empty-icon {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border-radius: 12px;
+  background: #edf3ee;
+  color: #47735a;
+  font-size: 24px;
+}
+
+.kitchen-empty h3,
+.kitchen-error h3 {
+  margin: 14px 0 0;
+  color: #34453a;
+  font-size: 16px;
+}
+
+.kitchen-error {
+  padding: 24px;
+  border: 1px solid #ead8d3;
+  border-radius: 12px;
+  background: #fff;
+  color: #7d5b52;
+}
+
+.kitchen-error p {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.kitchen-error button {
+  padding: 9px 14px;
+  border: 0;
+  border-radius: 7px;
+  background: #355c4a;
+  color: #fff;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.kitchen-recipe-preview {
+  max-width: 850px;
+  padding: 22px;
+  border: 1px solid #e8ece7;
+  border-radius: 13px;
+  background: #fff;
+}
+
+.kitchen-back-button {
+  margin-bottom: 26px;
+}
+
+.kitchen-recipe-heading {
+  margin-bottom: 20px;
+}
+
+.kitchen-recipe-heading h2 {
+  margin-bottom: 12px;
+  font-size: clamp(23px, 3vw, 29px);
+}
+
+.kitchen-recipe-notes {
+  padding: 14px 16px;
+  margin-bottom: 24px;
+  border-radius: 9px;
+  background: #f5f7f4;
+  color: #647268;
+  font-size: 13px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+
+.kitchen-recipe-section h3 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 13px;
+  color: #34453a;
+  font-size: 16px;
+}
+
+.kitchen-recipe-section h3 span {
+  display: grid;
+  min-width: 23px;
+  height: 23px;
+  place-items: center;
+  padding: 0 5px;
+  border-radius: 7px;
+  background: #edf3ee;
+  color: #47735a;
+  font-size: 11px;
+}
+
+.kitchen-ingredient-list {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.kitchen-ingredient-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 11px 0;
+  border-bottom: 1px solid #edf0ec;
+  font-size: 13px;
+}
+
+.kitchen-ingredient-name {
+  color: #46564a;
+}
+
+.kitchen-ingredient-amount {
+  flex: 0 0 auto;
+  color: #879389;
+  font-size: 12px;
+}
+
+.kitchen-muted,
+.kitchen-preview-note {
+  color: #89958c;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.kitchen-preview-note {
+  padding-top: 16px;
+  margin-top: 20px;
+  border-top: 1px solid #edf0ec;
+}
+
+@media (max-width: 650px) {
+  .kitchen-page {
+    padding-top: 2px;
+  }
+
+  .kitchen-page-header {
+    margin-bottom: 21px;
+  }
+
+  .kitchen-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .kitchen-summary-card {
+    padding: 14px;
+  }
+
+  .kitchen-meals-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .kitchen-meals-toolbar select {
+    width: 100%;
+    max-width: none;
+  }
+
+  .kitchen-meal-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  .kitchen-meal-card {
+    min-height: 135px;
+    padding: 12px;
+  }
+
+  .kitchen-meal-card h3 {
+    font-size: 13px;
+  }
+
+  .kitchen-meal-ingredient-count {
+    font-size: 9px;
+  }
+
+  .kitchen-recipe-preview {
+    padding: 16px;
+  }
+}
+
+@media (max-width: 380px) {
+  .kitchen-meal-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* Full recipe page */
+
+.kitchen-recipe-image {
+  display: block;
+  width: 100%;
+  max-height: 380px;
+  object-fit: cover;
+  border-radius: 14px;
+  margin: 20px 0;
+}
+
+.kitchen-recipe-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 28px;
+  padding: 20px 0;
+  margin: 16px 0;
+  border-top: 1px solid #e9ece8;
+  border-bottom: 1px solid #e9ece8;
+}
+
+.kitchen-recipe-details div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.kitchen-recipe-details span {
+  color: #78847b;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.kitchen-recipe-details strong {
+  color: #34453a;
+  font-size: 16px;
+}
+
+.kitchen-recipe-ingredient-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px;
+}
+
+.kitchen-recipe-ingredient-columns h4 {
+  margin: 12px 0;
+  color: #355c4a;
+}
+
+.kitchen-instructions-list {
+  padding-left: 24px;
+}
+
+.kitchen-instructions-list li {
+  padding: 8px 0 8px 6px;
+  line-height: 1.65;
+}
+
+.kitchen-recipe-source {
+  margin: 12px 0;
+}
+
+.kitchen-recipe-source a {
+  color: #355c4a;
+  font-weight: 600;
+}
+
+@media (max-width: 600px) {
+  .kitchen-recipe-ingredient-columns {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .kitchen-recipe-details {
+    gap: 18px;
+  }
+
+  .kitchen-recipe-image {
+    max-height: 240px;
+  }
+}
+
+
+/* Cook Mode and cooking timer */
+
+.kitchen-recipe-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.kitchen-recipe-section-heading h3 {
+  margin: 0;
+}
+
+.kitchen-primary-button,
+.kitchen-secondary-button {
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 10px 15px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.kitchen-primary-button {
+  background: #355c4a;
+  color: #fff;
+}
+
+.kitchen-primary-button:hover:not(:disabled) {
+  background: #294a3a;
+}
+
+.kitchen-secondary-button {
+  border-color: #d8dfd9;
+  background: #fff;
+  color: #34453a;
+}
+
+.kitchen-secondary-button:hover:not(:disabled) {
+  background: #f1f5f1;
+}
+
+.kitchen-primary-button:disabled,
+.kitchen-secondary-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.kitchen-cook-timer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 18px 0;
+  padding: 16px 20px;
+  border: 1px solid #dce4dc;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 3px 14px rgba(35, 40, 35, 0.08);
+}
+
+.kitchen-cook-timer.is-finished {
+  border-color: #b77d62;
+  box-shadow: 0 0 0 3px rgba(183, 125, 98, 0.15);
+  background: #fffaf7;
+}
+
+.kitchen-cook-timer-display {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 12px;
+  min-width: 0;
+}
+
+.kitchen-cook-timer-display > span {
+  color: #78847b;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.kitchen-cook-timer-display strong {
+  color: #355c4a;
+  font-size: clamp(25px, 4vw, 34px);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.03em;
+}
+
+.kitchen-cook-timer-display small {
+  color: #a45d3e;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.kitchen-cook-timer-settings {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.kitchen-cook-timer-settings label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  color: #78847b;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.kitchen-cook-timer-settings select {
+  min-width: 76px;
+  padding: 9px 10px;
+  border: 1px solid #d8dfd9;
+  border-radius: 8px;
+  background: #fff;
+  color: #34453a;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.kitchen-cook-timer-settings select:disabled {
+  opacity: 0.6;
+}
+
+.kitchen-cook-timer-separator {
+  padding-bottom: 9px;
+  color: #78847b;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.kitchen-cook-timer-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.kitchen-cooking-step-card {
+  padding: 22px;
+  border-radius: 14px;
+  background: #edf3ed;
+}
+
+.kitchen-cooking-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  color: #355c4a;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.kitchen-cooking-progress > div {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: #d4dfd4;
+}
+
+.kitchen-cooking-progress > div > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #355c4a;
+  transition: width 0.2s ease;
+}
+
+.kitchen-cooking-step-text {
+  min-height: 150px;
+  margin: 28px 0;
+  color: #34453a;
+  font-size: clamp(21px, 3vw, 30px);
+  line-height: 1.55;
+  white-space: pre-wrap;
+}
+
+.kitchen-cooking-step-actions {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+@media (max-width: 600px) {
+  .kitchen-recipe-section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .kitchen-recipe-section-heading button {
+    width: 100%;
+  }
+
+  .kitchen-cook-timer {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 12px;
+    padding: 13px;
+  }
+
+  .kitchen-cook-timer-display {
+    grid-column: 1 / -1;
+    justify-content: space-between;
+  }
+
+  .kitchen-cook-timer-settings {
+    gap: 6px;
+  }
+
+  .kitchen-cook-timer-settings select {
+    min-width: 66px;
+    padding: 8px;
+  }
+
+  .kitchen-cook-timer-controls {
+    justify-content: flex-end;
+    gap: 6px;
+  }
+
+  .kitchen-cook-timer-controls button {
+    min-width: 0;
+    padding: 9px 12px;
+  }
+
+  .kitchen-cooking-step-card {
+    padding: 16px;
+  }
+
+  .kitchen-cooking-step-text {
+    min-height: 190px;
+    font-size: 22px;
+  }
+
+  .kitchen-cooking-step-actions {
+    justify-content: flex-start;
+  }
+}
+
+/* Restored Family Kitchen meal cards */
+
+.kitchen-meal-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  height: 100%;
+  min-width: 0;
+  padding: 20px;
+  overflow: hidden;
+  border: 1px solid #e2e5df;
+  border-radius: 12px;
+  background: #fff;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.kitchen-meal-card:hover {
+  border-color: #c8d2c8;
+  box-shadow: 0 4px 12px rgba(48, 75, 59, 0.06);
+}
+
+.kitchen-meal-card-image {
+  display: block;
+  width: calc(100% + 40px);
+  height: 175px;
+  margin: -20px -20px 16px;
+  object-fit: cover;
+  background: #edf3ed;
+}
+
+.kitchen-meal-card-content {
+  flex: 1 0 auto;
+  min-width: 0;
+}
+
+.kitchen-meal-type-row {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-height: 24px;
+  margin-bottom: 8px;
+}
+
+.kitchen-meal-type,
+.kitchen-meal-category-list span {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: #f0eee8;
+  color: #526a58;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.kitchen-meal-card-content h3 {
+  margin: 10px 0;
+  color: #34453a;
+  font-family: Georgia, serif;
+  font-size: 21px;
+  font-weight: normal;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.kitchen-meal-theme {
+  display: inline-block;
+  margin: 2px 0 8px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: #edf3ed;
+  color: #355c4a;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.kitchen-meal-card-content > p {
+  margin: 8px 0 12px;
+  color: #78847b;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.kitchen-card-ingredients {
+  margin-top: 15px;
+  padding-top: 13px;
+  border-top: 1px solid #e2e5df;
+}
+
+.kitchen-card-ingredients-heading {
+  margin-bottom: 8px;
+  color: #355c4a;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.kitchen-card-ingredients ul {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kitchen-card-ingredients li {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  color: #78847b;
+  font-size: 12px;
+}
+
+.kitchen-card-ingredients li span:first-child {
+  overflow-wrap: anywhere;
+}
+
+.kitchen-card-ingredients li span:last-child {
+  flex-shrink: 0;
+  text-align: right;
+}
+
+.kitchen-meal-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 9px;
+  width: 100%;
+  margin-top: auto;
+  padding-top: 16px;
+}
+
+.kitchen-meal-actions button {
+  width: 100%;
+  min-width: 0;
+  padding: 8px 10px;
+  white-space: normal;
+  font-size: 12px;
+}
+
+.kitchen-meal-actions button:last-child {
+  grid-column: 1 / -1;
+}
+
+.kitchen-meal-category-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid #e2e5df;
+}
+
+.kitchen-meal-category-list span {
+  background: #f7f5ef;
+  color: #68796c;
+}
+
+@media (max-width: 600px) {
+  .kitchen-meal-card {
+    padding: 18px;
+  }
+
+  .kitchen-meal-card-image {
+    width: calc(100% + 36px);
+    margin: -18px -18px 14px;
+  }
+
+  .kitchen-meal-card-content h3 {
+    font-size: 19px;
+  }
+
+  .kitchen-meal-actions {
+    gap: 7px;
+  }
+}

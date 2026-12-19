@@ -1,7 +1,11 @@
-
 import { useMemo, useState } from "react";
 
-export default function KitchenMeals({ meals, onSelectMeal }) {
+export default function KitchenMeals({
+  meals,
+  onSelectMeal,
+  onAddMeal,
+  onEditMeal,
+}) {
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("All");
 
@@ -62,6 +66,14 @@ export default function KitchenMeals({ meals, onSelectMeal }) {
             </option>
           ))}
         </select>
+
+        <button
+          type="button"
+          className="kitchen-add-meal-button"
+          onClick={onAddMeal}
+        >
+          + Add Meal
+        </button>
       </div>
 
       <div className="kitchen-results-heading">
@@ -87,26 +99,41 @@ export default function KitchenMeals({ meals, onSelectMeal }) {
         <div className="kitchen-empty">
           <div className="kitchen-empty-icon">⌕</div>
           <h3>No meals found</h3>
-          <p>Try another search or choose a different category.</p>
+          <p>
+            {meals.length === 0
+              ? "Start building your family collection by adding your first meal."
+              : "Try another search or choose a different category."}
+          </p>
+
+          {meals.length === 0 && (
+            <button
+              type="button"
+              className="kitchen-add-meal-button"
+              onClick={onAddMeal}
+            >
+              + Add Your First Meal
+            </button>
+          )}
         </div>
       ) : (
         <div className="kitchen-meal-grid">
           {filteredMeals.map((meal) => {
             const ingredients = meal.meal_ingredients ?? [];
+
             const foodCategories = meal.food_categories?.length
               ? meal.food_categories
               : [meal.category || "Other"];
 
             return (
               <article className="kitchen-meal-card" key={meal.id}>
-                {meal.image_url && (
+                {meal.display_image_url || meal.image_url ? (
                   <img
                     className="kitchen-meal-card-image"
-                    src={meal.image_url}
+                    src={meal.display_image_url || meal.image_url}
                     alt={meal.name}
                     loading="lazy"
                   />
-                )}
+                ) : null}
 
                 <div className="kitchen-meal-card-content">
                   <div className="kitchen-meal-type-row">
@@ -173,8 +200,7 @@ export default function KitchenMeals({ meals, onSelectMeal }) {
                   <button
                     type="button"
                     className="kitchen-secondary-button"
-                    disabled
-                    title="Meal editing is coming next"
+                    onClick={() => onEditMeal(meal)}
                   >
                     Edit Meal
                   </button>

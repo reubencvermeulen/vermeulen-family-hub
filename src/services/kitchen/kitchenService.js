@@ -1,5 +1,36 @@
-
 import { supabase } from "../supabase/client";
+
+const IMAGE_BUCKET = "meal-images";
+const SIGNED_URL_EXPIRY = 60 * 60 * 24 * 7;
+
+function throwIfError(error, message) {
+  if (error) {
+    console.error(message, error);
+    throw new Error(error.message || message);
+  }
+}
+
+function toNumberOrNull(value) {
+  if (value === "" || value === null || value === undefined) {
+    return null;
+  }
+
+  const number = Number(value);
+  return Number.isFinite(number) ? number : null;
+}
+
+function isExistingUuid(value) {
+  return (
+    typeof value === "string" &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+      value
+    )
+  );
+}
+
+/* -------------------------------------------------------
+   LOAD HOUSEHOLD MEALS
+------------------------------------------------------- */
 
 export async function getHouseholdMeals(householdId) {
   if (!householdId) {
@@ -10,6 +41,7 @@ export async function getHouseholdMeals(householdId) {
     .from("meals")
     .select(`
       id,
+      household_id,
       name,
       category,
       meal_types,
@@ -36,17 +68,277 @@ export async function getHouseholdMeals(householdId) {
     .eq("household_id", householdId)
     .order("name", { ascending: true });
 
-  if (error) {
-    throw error;
+  throwIfError(error, "Could not load household meals.");
+
+  return Promise.all(
+    (data ?? []).map(async (meal) => {
+      let displayImageUrl = meal.image_url || "";
+
+      if (meal.image_storage_path) {
+        const { data: signedImage, error: imageError } =
+          await supabase.storage
+            .from(IMAGE_BUCKET)
+            .createSignedUrl(
+              meal.image_storage_path,
+              SIGNED_URL_EXPIRY
+            );
+
+        if (imageError) {
+          console.warn(
+            `Could not create image URL for ${meal.name}:`,
+            imageError
+          );
+        } else {
+          displayImageUrl =
+            signedImage?.signedUrl || displayImageUrl;
+        }
+      }
+
+      return {
+        ...meal,
+        display_image_url: displayImageUrl,
+        meal_types: meal.meal_types ?? [],
+        food_categories: meal.food_categories ?? [],
+        instructions: meal.instructions ?? [],
+        meal_ingredients: [...(meal.meal_ingredients ?? [])].sort(
+          (a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0)
+        ),
+      };
+    })
+  );
+}
+
+/* -------------------------------------------------------
+   UPLOAD MEAL IMAGE
+------------------------------------------------------- */
+
+export async function uploadMealImage(file, householdId, mealId) {
+  if (!file) {
+    throw new Error("Please choose an image.");
   }
 
-  return (data ?? []).map((meal) => ({
-    ...meal,
-    meal_types: meal.meal_types ?? [],
-    food_categories: meal.food_categories ?? [],
-    instructions: meal.instructions ?? [],
-    meal_ingredients: [...(meal.meal_ingredients ?? [])].sort(
-      (a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0)
-    ),
-  }));
+  if (!householdId || !mealId) {
+    throw new Error("Household and meal IDs are required.");
+  }
+
+  const allowedTypes = [
+    "image/jpeg",
+    "image/png",
+    "image/webp",
+  ];
+
+  if (!allowedTypes.includes(file.type)) {
+    throw new Error("Please use a JPG, PNG, or WebP image.");
+  }
+
+  if (file.size > 5 * 1024 * 1024) {
+    throw new Error("Images must be 5 MB or smaller.");
+  }
+
+  const extensions = {
+    "image/jpeg": "jpg",
+    "image/png": "png",
+    "image/webp": "webp",
+  };
+
+  const filePath =
+    `${householdId}/${mealId}/${crypto.randomUUID()}.${extensions[file.type]}`;
+
+  const { data, error } = await supabase.storage
+    .from(IMAGE_BUCKET)
+    .upload(filePath, file, {
+      contentType: file.type,
+      upsert: false,
+    });
+
+  throwIfError(error, "Could not upload meal image.");
+
+  return data.path;
+}
+
+/* -------------------------------------------------------
+   SAVE OR UPDATE MEAL
+------------------------------------------------------- */
+
+export async function saveHouseholdMeal({
+  householdId,
+  meal,
+  ingredients = [],
+}) {
+  if (!householdId) {
+    throw new Error("A household ID is required.");
+  }
+
+  if (!meal?.name?.trim()) {
+    throw new Error("Please enter a meal name.");
+  }
+
+  const mealData = {
+    household_id: householdId,
+    name: meal.name.trim(),
+    category: meal.food_categories?.[0] || null,
+    meal_types: meal.meal_types || [],
+    food_categories: meal.food_categories || [],
+    theme: meal.theme?.trim() || null,
+    notes: meal.notes?.trim() || null,
+    prep_time_minutes: toNumberOrNull(meal.prep_time_minutes),
+    cook_time_minutes: toNumberOrNull(meal.cook_time_minutes),
+    servings: toNumberOrNull(meal.servings),
+    instructions: Array.isArray(meal.instructions)
+      ? meal.instructions
+      : String(meal.instructions || "")
+          .split("\n")
+          .map((line) => line.trim())
+          .filter(Boolean),
+    image_url: meal.image_url?.trim() || null,
+    image_storage_path: meal.image_storage_path || null,
+    source_url: meal.source_url?.trim() || null,
+  };
+
+  let savedMeal;
+
+  if (meal.id) {
+    const { data, error } = await supabase
+      .from("meals")
+      .update(mealData)
+      .eq("id", meal.id)
+      .eq("household_id", householdId)
+      .select()
+      .single();
+
+    throwIfError(error, "Could not update meal.");
+    savedMeal = data;
+  } else {
+    const { data, error } = await supabase
+      .from("meals")
+      .insert(mealData)
+      .select()
+      .single();
+
+    throwIfError(error, "Could not create meal.");
+    savedMeal = data;
+  }
+
+  // Get the IDs that existed before this save.
+  const { data: previousIngredients, error: previousError } =
+    await supabase
+      .from("meal_ingredients")
+      .select("id")
+      .eq("meal_id", savedMeal.id);
+
+  throwIfError(
+    previousError,
+    "Could not check existing meal ingredients."
+  );
+
+  const previousIds = (previousIngredients ?? []).map(
+    (ingredient) => ingredient.id
+  );
+
+  // Prepare ingredient rows.
+  const ingredientRows = ingredients
+    .filter((ingredient) => ingredient.name?.trim())
+    .map((ingredient, index) => {
+      const row = {
+        meal_id: savedMeal.id,
+        name: ingredient.name.trim(),
+        quantity: ingredient.quantity?.trim() || null,
+        unit: ingredient.unit?.trim() || "each",
+        aisle: ingredient.aisle || "Other",
+        ingredient_type: ingredient.ingredient_type || "shopping",
+        sort_order: index,
+      };
+
+      if (isExistingUuid(ingredient.id)) {
+        row.id = ingredient.id;
+      }
+
+      return row;
+    });
+
+  const retainedIds = ingredientRows
+    .map((row) => row.id)
+    .filter(Boolean);
+
+  // Save new and edited ingredients first.
+  if (ingredientRows.length > 0) {
+    const { error } = await supabase
+      .from("meal_ingredients")
+      .upsert(ingredientRows, { onConflict: "id" });
+
+    throwIfError(error, "Could not save meal ingredients.");
+  }
+
+  // Delete only previously existing ingredients omitted from the editor.
+  const removedIds = previousIds.filter(
+    (id) => !retainedIds.includes(id)
+  );
+
+  if (removedIds.length > 0) {
+    const { error } = await supabase
+      .from("meal_ingredients")
+      .delete()
+      .eq("meal_id", savedMeal.id)
+      .in("id", removedIds);
+
+    throwIfError(error, "Could not remove deleted ingredients.");
+  }
+
+  // Remove the previous Storage image only after the save succeeds.
+  const oldImagePath = meal.original_image_storage_path;
+  const newImagePath = meal.image_storage_path;
+
+  if (oldImagePath && oldImagePath !== newImagePath) {
+    const { error: storageError } = await supabase.storage
+      .from(IMAGE_BUCKET)
+      .remove([oldImagePath]);
+
+    if (storageError) {
+      console.warn(
+        "Could not remove previous meal image:",
+        storageError
+      );
+    }
+  }
+
+  return savedMeal;
+}
+
+/* -------------------------------------------------------
+   DELETE MEAL
+------------------------------------------------------- */
+
+export async function deleteHouseholdMeal(householdId, mealId) {
+  if (!householdId || !mealId) {
+    throw new Error("Household and meal IDs are required.");
+  }
+
+  const { data: meal, error: lookupError } = await supabase
+    .from("meals")
+    .select("id, image_storage_path")
+    .eq("id", mealId)
+    .eq("household_id", householdId)
+    .single();
+
+  throwIfError(lookupError, "Could not find the meal.");
+
+  const { error } = await supabase
+    .from("meals")
+    .delete()
+    .eq("id", mealId)
+    .eq("household_id", householdId);
+
+  throwIfError(error, "Could not delete meal.");
+
+  if (meal.image_storage_path) {
+    const { error: storageError } = await supabase.storage
+      .from(IMAGE_BUCKET)
+      .remove([meal.image_storage_path]);
+
+    if (storageError) {
+      console.warn("Could not remove meal image:", storageError);
+    }
+  }
+
+  return true;
 }

@@ -1,14 +1,63 @@
 import { useCallback, useEffect, useState } from "react";
+import { supabase } from "../../../services/supabase/client";
 import { getHouseholdMeals } from "../../../services/kitchen/kitchenService";
+
+const DEFAULT_FOOD_CATEGORIES = [
+  "Chicken",
+  "Beef",
+  "Pork",
+  "Fish",
+  "Vegetarian",
+  "Other",
+];
+
+const DEFAULT_MEASUREMENT_UNITS = [
+  "each",
+  "g",
+  "kg",
+  "ml",
+  "L",
+  "tsp",
+  "tbsp",
+  "cup",
+  "cups",
+  "oz",
+  "lb",
+  "package",
+  "can",
+  "bottle",
+  "bunch",
+  "clove",
+  "head",
+  "slice",
+  "stick",
+  "sprig",
+  "stalk",
+  "pinch",
+  "dash",
+  "jar",
+  "bag",
+  "box",
+  "packet",
+  "Other",
+];
 
 export default function useKitchenData(householdId) {
   const [meals, setMeals] = useState([]);
+  const [foodCategories, setFoodCategories] = useState(
+    DEFAULT_FOOD_CATEGORIES
+  );
+  const [measurementUnits, setMeasurementUnits] = useState(
+    DEFAULT_MEASUREMENT_UNITS
+  );
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   const loadMeals = useCallback(async () => {
     if (!householdId) {
       setMeals([]);
+      setFoodCategories(DEFAULT_FOOD_CATEGORIES);
+      setMeasurementUnits(DEFAULT_MEASUREMENT_UNITS);
       setLoading(false);
       return;
     }
@@ -17,11 +66,60 @@ export default function useKitchenData(householdId) {
     setError("");
 
     try {
-      const results = await getHouseholdMeals(householdId);
-      setMeals(results);
+      const [
+        mealResults,
+        categoryResult,
+        measurementResult,
+      ] = await Promise.all([
+        getHouseholdMeals(householdId),
+
+        supabase
+          .from("household_food_categories")
+          .select("id, name")
+          .eq("household_id", householdId)
+          .order("name"),
+
+        supabase
+          .from("household_measurement_units")
+          .select("id, name")
+          .eq("household_id", householdId)
+          .order("name"),
+      ]);
+
+      if (categoryResult.error) {
+        throw categoryResult.error;
+      }
+
+      if (measurementResult.error) {
+        throw measurementResult.error;
+      }
+
+      setMeals(mealResults);
+
+      const customCategories = (categoryResult.data ?? [])
+        .map((item) => item.name)
+        .filter(Boolean);
+
+      const customUnits = (measurementResult.data ?? [])
+        .map((item) => item.name)
+        .filter(Boolean);
+
+      setFoodCategories([
+        ...new Set([
+          ...DEFAULT_FOOD_CATEGORIES,
+          ...customCategories,
+        ]),
+      ]);
+
+      setMeasurementUnits([
+        ...new Set([
+          ...DEFAULT_MEASUREMENT_UNITS,
+          ...customUnits,
+        ]),
+      ]);
     } catch (loadError) {
-      console.error("Unable to load Kitchen meals:", loadError);
-      setError(loadError.message || "Unable to load meals.");
+      console.error("Unable to load Kitchen data:", loadError);
+      setError(loadError.message || "Unable to load Kitchen data.");
     } finally {
       setLoading(false);
     }
@@ -33,6 +131,8 @@ export default function useKitchenData(householdId) {
 
   return {
     meals,
+    foodCategories,
+    measurementUnits,
     loading,
     error,
     refreshMeals: loadMeals,

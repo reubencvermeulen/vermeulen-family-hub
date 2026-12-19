@@ -1,3 +1,4 @@
+
 import { useMemo, useState } from "react";
 
 export default function KitchenMeals({
@@ -5,6 +6,7 @@ export default function KitchenMeals({
   onSelectMeal,
   onAddMeal,
   onEditMeal,
+  onAddToCalendar,
 }) {
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("All");
@@ -191,8 +193,7 @@ export default function KitchenMeals({
                   <button
                     type="button"
                     className="kitchen-secondary-button"
-                    disabled
-                    title="Calendar integration is coming next"
+                    onClick={() => onAddToCalendar?.(meal)}
                   >
                     Add to Calendar
                   </button>

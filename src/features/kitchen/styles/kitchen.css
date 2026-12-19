@@ -1353,3 +1353,582 @@
     width: 100%;
   }
 }
+
+
+/* =========================================================
+   KITCHEN CALENDAR
+========================================================= */
+
+.kitchen-main-tabs {
+  display: flex;
+  gap: 8px;
+  margin: 22px 0;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #e7e9e4;
+}
+
+.kitchen-main-tabs button {
+  border: 0;
+  background: transparent;
+  color: #68736a;
+  padding: 11px 18px;
+  border-radius: 9px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.kitchen-main-tabs button.active {
+  color: #315d45;
+  background: #eaf1eb;
+}
+
+.kitchen-calendar {
+  width: 100%;
+}
+
+.kitchen-calendar-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin: 24px 0 18px;
+}
+
+.kitchen-calendar-heading h2 {
+  margin: 4px 0;
+  color: #263b2e;
+}
+
+.kitchen-calendar-heading p {
+  margin: 5px 0 0;
+  color: #778078;
+}
+
+.kitchen-calendar-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 14px 16px;
+  margin-bottom: 16px;
+  background: #f7f8f5;
+  border: 1px solid #e8ebe5;
+  border-radius: 12px;
+}
+
+.kitchen-calendar-month-navigation,
+.kitchen-calendar-toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.kitchen-calendar-month-navigation h3 {
+  min-width: 155px;
+  margin: 0;
+  text-align: center;
+  color: #304536;
+  font-size: 18px;
+}
+
+.kitchen-calendar-month-navigation button,
+.kitchen-calendar-view-switch button {
+  border: 1px solid #dfe5dd;
+  border-radius: 8px;
+  background: #fff;
+  color: #405447;
+  padding: 8px 12px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.kitchen-calendar-month-navigation button:first-child,
+.kitchen-calendar-month-navigation button:nth-of-type(2) {
+  font-size: 22px;
+  line-height: 1;
+}
+
+.kitchen-calendar-month-navigation .kitchen-calendar-today {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.kitchen-calendar-view-switch {
+  display: flex;
+  gap: 3px;
+  padding: 3px;
+  background: #e9ede7;
+  border-radius: 9px;
+}
+
+.kitchen-calendar-view-switch button {
+  border: 0;
+  background: transparent;
+  padding: 7px 12px;
+}
+
+.kitchen-calendar-view-switch button.active {
+  background: #fff;
+  color: #315d45;
+  box-shadow: 0 1px 3px rgba(25, 45, 30, 0.12);
+}
+
+.kitchen-quick-fill-button {
+  border: 0;
+  border-radius: 8px;
+  padding: 9px 15px;
+  background: #315d45;
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.kitchen-quick-fill-button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+.kitchen-calendar-message,
+.kitchen-calendar-error {
+  padding: 11px 14px;
+  border-radius: 8px;
+  margin: 0 0 14px;
+  font-size: 14px;
+}
+
+.kitchen-calendar-message {
+  background: #edf4ed;
+  color: #315d45;
+}
+
+.kitchen-calendar-error {
+  background: #fff0ed;
+  color: #a33f32;
+}
+
+.kitchen-calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.kitchen-calendar-weekday {
+  padding: 10px 5px;
+  text-align: center;
+  color: #778078;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.kitchen-calendar-day {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  min-width: 0;
+  min-height: 145px;
+  padding: 10px;
+  border: 1px solid #e5e9e2;
+  border-radius: 10px;
+  background: #fff;
+  color: #344438;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.kitchen-calendar-day:hover {
+  border-color: #9bb5a0;
+  background: #fbfcfa;
+}
+
+.kitchen-calendar-day.today {
+  border: 2px solid #548366;
+  background: #f5f9f4;
+  padding: 9px;
+}
+
+.kitchen-calendar-day.empty {
+  border-color: transparent;
+  background: #fafbf9;
+  cursor: default;
+}
+
+.kitchen-calendar-date-number {
+  align-self: flex-start;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.kitchen-calendar-theme {
+  display: inline-block;
+  align-self: flex-start;
+  max-width: 100%;
+  overflow: hidden;
+  padding: 3px 7px;
+  border-radius: 5px;
+  background: #edf1e7;
+  color: #526b43;
+  font-size: 11px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kitchen-calendar-meal-line {
+  display: block;
+  overflow: hidden;
+  color: #4b594e;
+  font-size: 11px;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
+}
+
+.kitchen-calendar-meal-line strong {
+  color: #315d45;
+}
+
+.kitchen-calendar-empty-label {
+  color: #929b93;
+  font-size: 11px;
+  margin-top: auto;
+}
+
+.kitchen-calendar-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.kitchen-calendar-list-day {
+  display: grid;
+  grid-template-columns: 65px minmax(0, 1fr) 20px;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 13px 15px;
+  border: 1px solid #e5e9e2;
+  border-radius: 10px;
+  background: #fff;
+  color: #344438;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+
+.kitchen-calendar-list-day:hover {
+  border-color: #9bb5a0;
+  background: #fbfcfa;
+}
+
+.kitchen-calendar-list-day.today {
+  border: 2px solid #548366;
+  background: #f5f9f4;
+  padding: 12px 14px;
+}
+
+.kitchen-calendar-list-date {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.kitchen-calendar-list-date span {
+  color: #78847a;
+  font-size: 12px;
+}
+
+.kitchen-calendar-list-date strong {
+  color: #304536;
+  font-size: 23px;
+}
+
+.kitchen-calendar-list-content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  min-width: 0;
+}
+
+.kitchen-calendar-list-content .kitchen-calendar-meal-line {
+  font-size: 13px;
+}
+
+.kitchen-calendar-list-notes {
+  color: #818b82;
+  font-size: 12px;
+  font-style: italic;
+}
+
+.kitchen-calendar-list-arrow {
+  color: #8b978d;
+  font-size: 25px;
+}
+
+.kitchen-calendar-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(24, 35, 27, 0.48);
+}
+
+.kitchen-calendar-editor {
+  width: min(100%, 560px);
+  max-height: min(90vh, 850px);
+  overflow-y: auto;
+  padding: 23px;
+  border-radius: 15px;
+  background: #fff;
+  box-shadow: 0 18px 55px rgba(20, 35, 24, 0.22);
+}
+
+.kitchen-calendar-editor-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.kitchen-calendar-editor-header h3 {
+  margin: 0 0 5px;
+  color: #304536;
+  font-size: 21px;
+}
+
+.kitchen-calendar-editor-header p {
+  margin: 0;
+  color: #778078;
+  font-size: 13px;
+}
+
+.kitchen-calendar-editor-header > button {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 8px;
+  background: #f0f3ef;
+  color: #45564a;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.kitchen-calendar-editor-slot {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-bottom: 17px;
+}
+
+.kitchen-calendar-editor-slot label,
+.kitchen-calendar-theme-field label {
+  color: #405447;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.kitchen-calendar-editor-slot input,
+.kitchen-calendar-editor-slot select,
+.kitchen-calendar-editor-slot textarea,
+.kitchen-calendar-theme-field input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 10px 11px;
+  border: 1px solid #dce3db;
+  border-radius: 8px;
+  background: #fff;
+  color: #344438;
+  font: inherit;
+}
+
+.kitchen-calendar-editor-slot input:focus,
+.kitchen-calendar-editor-slot select:focus,
+.kitchen-calendar-editor-slot textarea:focus,
+.kitchen-calendar-theme-field input:focus {
+  outline: 2px solid #a8c2ad;
+  outline-offset: 1px;
+}
+
+.kitchen-calendar-editor-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #edf0eb;
+}
+
+.kitchen-calendar-editor-actions > div {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.kitchen-calendar-delete-button {
+  border: 0;
+  background: transparent;
+  color: #a33f32;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.kitchen-calendar-delete-button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.kitchen-calendar-theme-field {
+  display: grid;
+  grid-template-columns: 100px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.kitchen-calendar-themes-editor {
+  width: min(100%, 520px);
+}
+
+.kitchen-calendar-themes-editor .kitchen-calendar-editor-header p {
+  max-width: 390px;
+  line-height: 1.5;
+}
+
+@media (max-width: 900px) {
+  .kitchen-calendar-day {
+    min-height: 125px;
+    padding: 7px;
+  }
+
+  .kitchen-calendar-day.today {
+    padding: 6px;
+  }
+
+  .kitchen-calendar-meal-line {
+    font-size: 10px;
+  }
+}
+
+@media (max-width: 650px) {
+  .kitchen-main-tabs {
+    margin: 16px 0;
+  }
+
+  .kitchen-calendar-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .kitchen-calendar-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .kitchen-calendar-month-navigation {
+    justify-content: space-between;
+  }
+
+  .kitchen-calendar-month-navigation h3 {
+    min-width: 0;
+    flex: 1;
+    font-size: 16px;
+  }
+
+  .kitchen-calendar-toolbar-actions {
+    justify-content: space-between;
+  }
+
+  .kitchen-calendar-grid {
+    gap: 3px;
+  }
+
+  .kitchen-calendar-weekday {
+    padding: 7px 1px;
+    font-size: 10px;
+  }
+
+  .kitchen-calendar-day {
+    min-height: 92px;
+    padding: 5px 4px;
+    gap: 4px;
+    border-radius: 6px;
+  }
+
+  .kitchen-calendar-day.today {
+    padding: 4px 3px;
+  }
+
+  .kitchen-calendar-date-number {
+    font-size: 12px;
+  }
+
+  .kitchen-calendar-theme {
+    max-width: 100%;
+    padding: 2px 4px;
+    font-size: 8px;
+  }
+
+  .kitchen-calendar-meal-line {
+    font-size: 9px;
+    line-height: 1.25;
+  }
+
+  .kitchen-calendar-empty-label {
+    font-size: 8px;
+  }
+
+  .kitchen-calendar-list-day {
+    grid-template-columns: 48px minmax(0, 1fr) 12px;
+    gap: 9px;
+    padding: 11px 9px;
+  }
+
+  .kitchen-calendar-list-day.today {
+    padding: 10px 8px;
+  }
+
+  .kitchen-calendar-list-date strong {
+    font-size: 20px;
+  }
+
+  .kitchen-calendar-list-content .kitchen-calendar-meal-line {
+    font-size: 12px;
+  }
+
+  .kitchen-calendar-editor {
+    padding: 17px;
+  }
+
+  .kitchen-calendar-theme-field {
+    grid-template-columns: 1fr;
+    gap: 5px;
+  }
+
+  .kitchen-calendar-editor-actions {
+    align-items: stretch;
+    flex-direction: column-reverse;
+  }
+
+  .kitchen-calendar-editor-actions > div {
+    width: 100%;
+  }
+
+  .kitchen-calendar-editor-actions > div button {
+    flex: 1;
+  }
+}

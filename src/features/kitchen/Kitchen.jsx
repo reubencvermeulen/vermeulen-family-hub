@@ -1,8 +1,11 @@
+
 import { useState } from "react";
 import useKitchenData from "./hooks/useKitchenData";
+import useKitchenCalendar from "./hooks/useKitchenCalendar";
 import KitchenMeals from "./components/KitchenMeals";
 import KitchenRecipe from "./components/KitchenRecipe";
 import KitchenMealEditor from "./components/KitchenMealEditor";
+import KitchenCalendar from "./components/KitchenCalendar";
 import "./styles/kitchen.css";
 
 export default function Kitchen({ householdId }) {
@@ -15,13 +18,12 @@ export default function Kitchen({ householdId }) {
     measurementUnits,
   } = useKitchenData(householdId);
 
+  const calendar = useKitchenCalendar(householdId, meals);
+
+  const [activeTab, setActiveTab] = useState("calendar");
   const [selectedMeal, setSelectedMeal] = useState(null);
   const [editingMeal, setEditingMeal] = useState(undefined);
-
-  const ingredientCount = meals.reduce(
-    (total, meal) => total + (meal.meal_ingredients?.length ?? 0),
-    0
-  );
+  const [addMealRequest, setAddMealRequest] = useState(null);
 
   async function handleSaved() {
     setEditingMeal(undefined);
@@ -35,13 +37,30 @@ export default function Kitchen({ householdId }) {
     await refreshMeals();
   }
 
+  function handleAddToCalendar(meal) {
+    setSelectedMeal(null);
+    setEditingMeal(undefined);
+    setActiveTab("calendar");
+    setAddMealRequest({
+      meal,
+      requestId: Date.now(),
+    });
+  }
+
+  function handleAddMealRequestHandled() {
+    setAddMealRequest(null);
+  }
+
   return (
     <div className="kitchen-page">
       <div className="kitchen-page-header">
         <div>
           <div className="kitchen-eyebrow">FAMILY HUB</div>
           <h1>Family Kitchen</h1>
-          <p>Your household's shared collection of meals and recipes.</p>
+          <p>
+            Plan your household's meals and manage your collection
+            of recipes.
+          </p>
         </div>
       </div>
 
@@ -72,27 +91,44 @@ export default function Kitchen({ householdId }) {
         <KitchenRecipe
           meal={selectedMeal}
           onBack={() => setSelectedMeal(null)}
+          onAddToCalendar={handleAddToCalendar}
         />
       ) : (
         <>
-          <div className="kitchen-summary">
-            <div className="kitchen-summary-card">
-              <span className="kitchen-summary-label">SAVED MEALS</span>
-              <strong>{meals.length}</strong>
-            </div>
+          <nav className="kitchen-main-tabs" aria-label="Kitchen sections">
+            <button
+              type="button"
+              className={activeTab === "calendar" ? "active" : ""}
+              onClick={() => setActiveTab("calendar")}
+            >
+              Meal Calendar
+            </button>
 
-            <div className="kitchen-summary-card">
-              <span className="kitchen-summary-label">INGREDIENTS</span>
-              <strong>{ingredientCount}</strong>
-            </div>
-          </div>
+            <button
+              type="button"
+              className={activeTab === "meals" ? "active" : ""}
+              onClick={() => setActiveTab("meals")}
+            >
+              Saved Meals
+            </button>
+          </nav>
 
-          <KitchenMeals
-            meals={meals}
-            onSelectMeal={setSelectedMeal}
-            onAddMeal={() => setEditingMeal(null)}
-            onEditMeal={(meal) => setEditingMeal(meal)}
-          />
+          {activeTab === "calendar" ? (
+            <KitchenCalendar
+              meals={meals}
+              calendar={calendar}
+              addMealRequest={addMealRequest}
+              onAddMealRequestHandled={handleAddMealRequestHandled}
+            />
+          ) : (
+            <KitchenMeals
+              meals={meals}
+              onSelectMeal={setSelectedMeal}
+              onAddMeal={() => setEditingMeal(null)}
+              onEditMeal={(meal) => setEditingMeal(meal)}
+              onAddToCalendar={handleAddToCalendar}
+            />
+          )}
         </>
       )}
     </div>

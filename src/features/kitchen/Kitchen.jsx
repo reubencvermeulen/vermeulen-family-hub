@@ -1,11 +1,12 @@
-
 import { useState } from "react";
 import useKitchenData from "./hooks/useKitchenData";
 import useKitchenCalendar from "./hooks/useKitchenCalendar";
+import useShoppingList from "./hooks/useShoppingList";
 import KitchenMeals from "./components/KitchenMeals";
 import KitchenRecipe from "./components/KitchenRecipe";
 import KitchenMealEditor from "./components/KitchenMealEditor";
 import KitchenCalendar from "./components/KitchenCalendar";
+import KitchenShoppingList from "./components/KitchenShoppingList";
 import "./styles/kitchen.css";
 
 export default function Kitchen({ householdId }) {
@@ -19,6 +20,7 @@ export default function Kitchen({ householdId }) {
   } = useKitchenData(householdId);
 
   const calendar = useKitchenCalendar(householdId, meals);
+  const shopping = useShoppingList(householdId, meals);
 
   const [activeTab, setActiveTab] = useState("calendar");
   const [selectedMeal, setSelectedMeal] = useState(null);
@@ -111,6 +113,14 @@ export default function Kitchen({ householdId }) {
             >
               Saved Meals
             </button>
+
+            <button
+              type="button"
+              className={activeTab === "shopping" ? "active" : ""}
+              onClick={() => setActiveTab("shopping")}
+            >
+              Shopping List
+            </button>
           </nav>
 
           {activeTab === "calendar" ? (
@@ -120,7 +130,7 @@ export default function Kitchen({ householdId }) {
               addMealRequest={addMealRequest}
               onAddMealRequestHandled={handleAddMealRequestHandled}
             />
-          ) : (
+          ) : activeTab === "meals" ? (
             <KitchenMeals
               meals={meals}
               onSelectMeal={setSelectedMeal}
@@ -128,6 +138,8 @@ export default function Kitchen({ householdId }) {
               onEditMeal={(meal) => setEditingMeal(meal)}
               onAddToCalendar={handleAddToCalendar}
             />
+          ) : (
+            <KitchenShoppingList shopping={shopping} />
           )}
         </>
       )}

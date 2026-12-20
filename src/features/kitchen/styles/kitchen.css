@@ -1932,3 +1932,656 @@
     flex: 1;
   }
 }
+
+/* =========================================================
+   KITCHEN SHOPPING LIST
+========================================================= */
+
+.kitchen-shopping {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.kitchen-shopping-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 18px;
+  margin: 24px 0;
+}
+
+.kitchen-shopping-heading h2 {
+  margin: 4px 0 8px;
+  color: #2d4035;
+  font-family: Georgia, serif;
+  font-size: 29px;
+  font-weight: normal;
+}
+
+.kitchen-shopping-heading p,
+.kitchen-shopping-section-heading p {
+  margin: 0;
+  color: #78847b;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.kitchen-shopping-eyebrow {
+  color: #849187;
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 1.5px;
+}
+
+.kitchen-shopping-dates,
+.kitchen-shopping-add,
+.kitchen-shopping-list-section {
+  margin-bottom: 20px;
+  padding: 22px;
+  border: 1px solid #e5e9e3;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.kitchen-shopping-section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 15px;
+  margin-bottom: 17px;
+}
+
+.kitchen-shopping-section-heading h3,
+.kitchen-shopping-complete h3 {
+  margin: 0 0 6px;
+  color: #34453a;
+  font-family: Georgia, serif;
+  font-size: 19px;
+  font-weight: normal;
+}
+
+.kitchen-shopping-quick-ranges {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.kitchen-shopping-range-button {
+  padding: 8px 15px;
+  border: 1px solid #dce5dc;
+  border-radius: 8px;
+  background: #f4f7f3;
+  color: #355c4a;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.kitchen-shopping-range-button:hover:not(:disabled) {
+  background: #eaf1eb;
+}
+
+.kitchen-shopping-range-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.kitchen-shopping-date-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+  align-items: end;
+  gap: 12px;
+}
+
+.kitchen-shopping-date-form label,
+.kitchen-shopping-add-form > label,
+.kitchen-shopping-name-field,
+.kitchen-shopping-edit-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.kitchen-shopping-date-form label span,
+.kitchen-shopping-add-form label span,
+.kitchen-shopping-name-field > label,
+.kitchen-shopping-edit-form label span {
+  color: #526257;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.kitchen-shopping-date-form input,
+.kitchen-shopping-add-form input,
+.kitchen-shopping-edit-form input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  height: 42px;
+  padding: 9px 11px;
+  border: 1px solid #dce3da;
+  border-radius: 8px;
+  background: #fff;
+  color: #34453a;
+  font: inherit;
+  font-size: 13px;
+}
+
+.kitchen-shopping-date-form input:focus,
+.kitchen-shopping-add-form input:focus,
+.kitchen-shopping-edit-form input:focus {
+  outline: none;
+  border-color: #718d76;
+  box-shadow: 0 0 0 3px rgba(113, 141, 118, 0.12);
+}
+
+.kitchen-shopping-date-form button {
+  height: 42px;
+  white-space: nowrap;
+}
+
+.kitchen-shopping-add-form {
+  display: grid;
+  grid-template-columns: minmax(180px, 2fr) minmax(80px, 0.8fr) minmax(100px, 1fr) minmax(120px, 1.2fr) auto;
+  align-items: end;
+  gap: 10px;
+}
+
+.kitchen-shopping-name-field {
+  position: relative;
+}
+
+.kitchen-shopping-name-field input {
+  width: 100%;
+}
+
+.kitchen-shopping-add-form > button {
+  height: 42px;
+  white-space: nowrap;
+}
+
+.kitchen-shopping-suggestions {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 20;
+  max-height: 220px;
+  overflow-y: auto;
+  padding: 5px;
+  border: 1px solid #dce5dc;
+  border-radius: 9px;
+  background: #fff;
+  box-shadow: 0 8px 22px rgba(35, 55, 40, 0.13);
+}
+
+.kitchen-shopping-suggestions button {
+  display: block;
+  width: 100%;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #405447;
+  text-align: left;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.kitchen-shopping-suggestions button:hover {
+  background: #edf3ed;
+}
+
+.kitchen-shopping-message,
+.kitchen-shopping-error {
+  padding: 11px 14px;
+  margin-bottom: 14px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.kitchen-shopping-message {
+  background: #edf4ed;
+  color: #315d45;
+}
+
+.kitchen-shopping-error {
+  background: #fff0ed;
+  color: #a33f32;
+}
+
+.kitchen-shopping-progress {
+  margin-bottom: 17px;
+}
+
+.kitchen-shopping-progress > div:first-child {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 9px;
+  color: #667469;
+  font-size: 13px;
+}
+
+.kitchen-shopping-progress strong {
+  color: #355c4a;
+  font-variant-numeric: tabular-nums;
+}
+
+.kitchen-shopping-progress-track {
+  height: 9px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: #e9eee8;
+}
+
+.kitchen-shopping-progress-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #62836a;
+  transition: width 0.2s ease;
+}
+
+.kitchen-shopping-share {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #edf0ec;
+}
+
+.kitchen-shopping-share button {
+  font-size: 12px;
+}
+
+.kitchen-shopping-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 19px;
+  margin-top: 20px;
+}
+
+.kitchen-shopping-aisle {
+  min-width: 0;
+}
+
+.kitchen-shopping-aisle-heading {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding-bottom: 9px;
+  border-bottom: 1px solid #e8ece7;
+}
+
+.kitchen-shopping-aisle-heading h3 {
+  margin: 0;
+  color: #355c4a;
+  font-size: 14px;
+  font-weight: 750;
+}
+
+.kitchen-shopping-aisle-heading span {
+  display: grid;
+  min-width: 21px;
+  height: 21px;
+  place-items: center;
+  padding: 0 5px;
+  border-radius: 99px;
+  background: #edf3ed;
+  color: #627d68;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.kitchen-shopping-items {
+  display: flex;
+  flex-direction: column;
+}
+
+.kitchen-shopping-item {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-width: 0;
+  padding: 12px 4px;
+  border-bottom: 1px solid #f0f2ee;
+  touch-action: pan-y;
+}
+
+.kitchen-shopping-item.is-checked .kitchen-shopping-item-name {
+  color: #9aa39b;
+  text-decoration: line-through;
+}
+
+.kitchen-shopping-item-check {
+  position: relative;
+  display: grid;
+  flex: 0 0 23px;
+  width: 23px;
+  height: 23px;
+  place-items: center;
+  cursor: pointer;
+}
+
+.kitchen-shopping-item-check input {
+  position: absolute;
+  width: 23px;
+  height: 23px;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.kitchen-shopping-checkmark {
+  display: block;
+  width: 21px;
+  height: 21px;
+  border: 1.5px solid #bdc9bd;
+  border-radius: 6px;
+  background: #fff;
+  pointer-events: none;
+}
+
+.kitchen-shopping-item-check input:checked + .kitchen-shopping-checkmark {
+  border-color: #54775c;
+  background: #54775c;
+}
+
+.kitchen-shopping-item-check input:checked + .kitchen-shopping-checkmark::after {
+  display: block;
+  width: 5px;
+  height: 10px;
+  margin: 3px 0 0 7px;
+  border: solid #fff;
+  border-width: 0 2px 2px 0;
+  content: "";
+  transform: rotate(45deg);
+}
+
+.kitchen-shopping-item-check input:focus-visible + .kitchen-shopping-checkmark {
+  outline: 3px solid #a8c2ad;
+  outline-offset: 2px;
+}
+
+.kitchen-shopping-item-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.kitchen-shopping-item-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 9px;
+  color: #34453a;
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.kitchen-shopping-item-name > span {
+  color: #849187;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.kitchen-shopping-item-source {
+  margin-top: 4px;
+  color: #9aa39b;
+  font-size: 11px;
+}
+
+.kitchen-shopping-item-actions {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: 5px;
+}
+
+.kitchen-shopping-item-actions button {
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #718076;
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.kitchen-shopping-item-actions button:hover {
+  background: #f1f5f1;
+  color: #355c4a;
+}
+
+.kitchen-shopping-item-actions .kitchen-shopping-have-button {
+  background: #f1f5f1;
+  color: #526b57;
+  font-weight: 650;
+}
+
+.kitchen-shopping-item-actions .kitchen-shopping-have-button:hover {
+  background: #e4ede4;
+}
+
+.kitchen-shopping-edit-form {
+  display: grid;
+  grid-template-columns: 2fr 0.8fr 1fr 1.2fr;
+  align-items: end;
+  gap: 9px;
+  padding: 13px;
+  margin: 8px 0;
+  border: 1px solid #dfe7de;
+  border-radius: 10px;
+  background: #f8faf7;
+}
+
+.kitchen-shopping-edit-form label span {
+  color: #526257;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.kitchen-shopping-edit-actions {
+  display: flex;
+  grid-column: 1 / -1;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.kitchen-shopping-edit-actions button {
+  padding: 8px 12px;
+  font-size: 12px;
+}
+
+.kitchen-shopping-complete {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  margin-top: 24px;
+  padding: 18px;
+  border: 1px solid #e5e9e3;
+  border-radius: 11px;
+  background: #f8faf7;
+}
+
+.kitchen-shopping-complete h3 {
+  font-size: 17px;
+}
+
+.kitchen-shopping-complete p {
+  max-width: 540px;
+  margin: 0;
+  color: #78847b;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.kitchen-shopping-complete button {
+  flex: 0 0 auto;
+}
+
+.kitchen-shopping-empty,
+.kitchen-shopping-loading,
+.kitchen-shopping-error {
+  padding: 30px;
+  border: 1px solid #e8ece7;
+  border-radius: 12px;
+  background: #fff;
+  text-align: center;
+}
+
+.kitchen-shopping-empty {
+  margin-top: 20px;
+}
+
+.kitchen-shopping-empty h3,
+.kitchen-shopping-loading h3 {
+  margin: 12px 0 6px;
+  color: #34453a;
+  font-size: 16px;
+}
+
+.kitchen-shopping-empty p,
+.kitchen-shopping-loading p {
+  margin: 0;
+  color: #849187;
+  font-size: 13px;
+}
+
+.kitchen-shopping-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.kitchen-shopping-error h3 {
+  margin: 0 0 8px;
+  color: #8a3939;
+}
+
+.kitchen-shopping-error p {
+  color: #7d5b52;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+/* Three Kitchen tabs */
+
+.kitchen-main-tabs {
+  flex-wrap: wrap;
+}
+
+@media (max-width: 650px) {
+  .kitchen-main-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 3px;
+  }
+
+  .kitchen-main-tabs button {
+    min-width: 0;
+    padding: 10px 5px;
+    font-size: 12px;
+  }
+
+  .kitchen-shopping-heading {
+    align-items: flex-start;
+  }
+
+  .kitchen-shopping-heading h2 {
+    font-size: 25px;
+  }
+
+  .kitchen-shopping-dates,
+  .kitchen-shopping-add,
+  .kitchen-shopping-list-section {
+    padding: 15px;
+    margin-bottom: 13px;
+  }
+
+  .kitchen-shopping-date-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .kitchen-shopping-date-form button {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+
+  .kitchen-shopping-add-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 11px;
+  }
+
+  .kitchen-shopping-name-field {
+    grid-column: 1 / -1;
+  }
+
+  .kitchen-shopping-add-form > button {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+
+  .kitchen-shopping-item {
+    gap: 9px;
+    padding: 12px 0;
+  }
+
+  .kitchen-shopping-item-name {
+    font-size: 13px;
+  }
+
+  .kitchen-shopping-item-actions {
+    gap: 2px;
+  }
+
+  .kitchen-shopping-item-actions button {
+    padding: 6px 5px;
+    font-size: 10px;
+  }
+
+  .kitchen-shopping-edit-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .kitchen-shopping-complete {
+    align-items: stretch;
+    flex-direction: column;
+    padding: 15px;
+  }
+
+  .kitchen-shopping-complete button {
+    width: 100%;
+  }
+
+  .kitchen-shopping-share {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .kitchen-shopping-share button {
+    min-width: 0;
+    padding: 9px 5px;
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 380px) {
+  .kitchen-shopping-item-actions button {
+    font-size: 9px;
+  }
+
+  .kitchen-shopping-share {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,8 +1,6 @@
 
 import { useEffect, useMemo, useState } from "react";
-import {
-  toDateKey,
-} from "../hooks/useKitchenCalendar";
+import { toDateKey } from "../hooks/useKitchenCalendar";
 
 const VIEW_STORAGE_KEY = "vermeulenKitchenCalendarView";
 
@@ -43,14 +41,12 @@ export default function KitchenCalendar({
 }) {
   const {
     entries,
-    weeklyThemes,
     loading,
     error,
     saving,
     weekdays,
     saveEntry,
     deleteEntry,
-    saveWeeklyTheme,
     addMealToDate,
     quickFillMonth,
     getMealForSlot,
@@ -74,8 +70,6 @@ export default function KitchenCalendar({
     notes: "",
   });
 
-  const [showThemes, setShowThemes] = useState(false);
-  const [themeDrafts, setThemeDrafts] = useState({});
   const [quickFillMessage, setQuickFillMessage] = useState("");
   const [quickFillError, setQuickFillError] = useState("");
   const [addMealDialog, setAddMealDialog] = useState(false);
@@ -98,7 +92,6 @@ export default function KitchenCalendar({
   );
 
   const firstWeekday = new Date(year, month, 1).getDay();
-
   const todayKey = toDateKey(new Date());
 
   const calendarDays = [
@@ -200,33 +193,6 @@ export default function KitchenCalendar({
     }
   }
 
-  async function handleSaveThemes(event) {
-    event.preventDefault();
-
-    try {
-      for (const weekday of weekdays) {
-        const original = weeklyThemes[weekday] || "";
-        const next = themeDrafts[weekday] ?? original;
-
-        if (next.trim() !== original.trim()) {
-          await saveWeeklyTheme(weekday, next);
-        }
-      }
-
-      setShowThemes(false);
-    } catch (themeError) {
-      setQuickFillError(
-        themeError.message || "Could not save weekly themes."
-      );
-    }
-  }
-
-  function openThemeEditor() {
-    setThemeDrafts({ ...weeklyThemes });
-    setQuickFillError("");
-    setShowThemes(true);
-  }
-
   async function handleQuickFill() {
     setQuickFillMessage("");
     setQuickFillError("");
@@ -324,14 +290,6 @@ export default function KitchenCalendar({
           <h2>Meal Calendar</h2>
           <p>Plan breakfast, lunch and dinner for your household.</p>
         </div>
-
-        <button
-          type="button"
-          className="kitchen-secondary-button"
-          onClick={openThemeEditor}
-        >
-          Weekly Themes
-        </button>
       </div>
 
       <div className="kitchen-calendar-toolbar">
@@ -657,88 +615,6 @@ export default function KitchenCalendar({
                     disabled={saving}
                   >
                     {saving ? "Saving..." : "Save Day"}
-                  </button>
-                </div>
-              </div>
-            </form>
-          </section>
-        </div>
-      )}
-
-      {showThemes && (
-        <div
-          className="kitchen-calendar-backdrop"
-          onClick={() => setShowThemes(false)}
-        >
-          <section
-            className="kitchen-calendar-editor kitchen-calendar-themes-editor"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="kitchen-weekly-themes-title"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <div className="kitchen-calendar-editor-header">
-              <div>
-                <h3 id="kitchen-weekly-themes-title">Weekly Themes</h3>
-                <p>
-                  Set a theme for each weekday. Quick Fill uses these
-                  themes to find matching saved meals.
-                </p>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setShowThemes(false)}
-                aria-label="Close weekly themes"
-              >
-                ×
-              </button>
-            </div>
-
-            <form onSubmit={handleSaveThemes}>
-              {weekdays.map((weekday) => (
-                <div
-                  className="kitchen-calendar-theme-field"
-                  key={weekday}
-                >
-                  <label htmlFor={`theme-${weekday}`}>
-                    {weekday}
-                  </label>
-
-                  <input
-                    id={`theme-${weekday}`}
-                    type="text"
-                    value={themeDrafts[weekday] ?? ""}
-                    onChange={(event) =>
-                      setThemeDrafts((previous) => ({
-                        ...previous,
-                        [weekday]: event.target.value,
-                      }))
-                    }
-                    placeholder={`Theme for ${weekday}`}
-                  />
-                </div>
-              ))}
-
-              <div className="kitchen-calendar-editor-actions">
-                <span />
-
-                <div>
-                  <button
-                    type="button"
-                    className="kitchen-secondary-button"
-                    onClick={() => setShowThemes(false)}
-                    disabled={saving}
-                  >
-                    Cancel
-                  </button>
-
-                  <button
-                    type="submit"
-                    className="kitchen-add-meal-button"
-                    disabled={saving}
-                  >
-                    {saving ? "Saving..." : "Save Themes"}
                   </button>
                 </div>
               </div>

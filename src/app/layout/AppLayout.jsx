@@ -15,10 +15,6 @@ export default function AppLayout({ householdInfo, onSignOut, renderPage }) {
 
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
-  const currentPage = navigation.find(
-    (item) => item.id === activePage
-  );
-
   const today = new Date().toLocaleDateString("en-CA", {
     weekday: "long",
     year: "numeric",
@@ -38,13 +34,12 @@ export default function AppLayout({ householdInfo, onSignOut, renderPage }) {
         }
         mobileOpen={mobileSidebarOpen}
         onCloseMobile={() => setMobileSidebarOpen(false)}
+        displayName={householdInfo.displayName}
+        onSignOut={onSignOut}
       />
 
       <main className="main-area">
         <Header
-          currentPage={currentPage}
-          displayName={householdInfo.displayName}
-          onSignOut={onSignOut}
           onOpenMobileMenu={() => setMobileSidebarOpen(true)}
         />
 

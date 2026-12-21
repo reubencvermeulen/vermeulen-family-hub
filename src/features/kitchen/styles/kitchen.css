@@ -2585,3 +2585,93 @@
     grid-template-columns: 1fr;
   }
 }
+
+
+/* =========================================================
+   FAMILY KITCHEN — COMPACT PAGE HEADER
+========================================================= */
+
+.kitchen-page-header {
+  margin-bottom: 14px;
+}
+
+.kitchen-page-header h1 {
+  font-size: clamp(24px, 2.5vw, 29px);
+  letter-spacing: -0.6px;
+}
+
+.kitchen-page-header p {
+  margin-top: 4px;
+  font-size: 13px;
+}
+
+/* Bring the main navigation closer to the page heading */
+
+.kitchen-main-tabs {
+  margin: 12px 0 18px;
+}
+
+@media (max-width: 650px) {
+  .kitchen-page-header {
+    margin-bottom: 10px;
+  }
+
+  .kitchen-page-header h1 {
+    font-size: 25px;
+  }
+
+  .kitchen-page-header p {
+    font-size: 12px;
+  }
+
+  .kitchen-main-tabs {
+    margin: 10px 0 15px;
+  }
+}
+
+
+/* =========================================================
+   FAMILY KITCHEN — HORIZONTAL COMPACT HEADER
+========================================================= */
+
+.kitchen-page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-top: -8px;
+  margin-bottom: 16px;
+}
+
+.kitchen-page-heading {
+  min-width: 0;
+}
+
+.kitchen-page-header h1 {
+  margin-top: 0;
+  margin-bottom: 3px;
+}
+
+.kitchen-page-header p {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+.kitchen-main-tabs {
+  margin: 0;
+  flex-shrink: 0;
+}
+
+@media (max-width: 760px) {
+  .kitchen-page-header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: -5px;
+    margin-bottom: 14px;
+  }
+
+  .kitchen-main-tabs {
+    width: 100%;
+  }
+}

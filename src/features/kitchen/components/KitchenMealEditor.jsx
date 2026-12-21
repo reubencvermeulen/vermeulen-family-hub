@@ -1,5 +1,4 @@
-
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { supabase } from "../../../services/supabase/client";
 import {
   saveHouseholdMeal,
@@ -36,6 +35,20 @@ const DEFAULT_CATEGORIES = [
   "Vegetarian",
   "Other",
 ];
+
+function getMealDraftKey(householdId, mealId) {
+  return `family-kitchen-meal-draft-${householdId || "default"}-${mealId || "new"}`;
+}
+
+function readMealDraft(key) {
+  try {
+    const saved = localStorage.getItem(key);
+    return saved ? JSON.parse(saved) : null;
+  } catch (draftError) {
+    console.warn("Could not restore the meal editor draft:", draftError);
+    return null;
+  }
+}
 
 function emptyIngredient() {
   return {
@@ -81,31 +94,31 @@ function parseImportedIngredient(rawValue) {
   let unit = "each";
 
   const unitAliases = [
-    [/^(?:teaspoons?|tsp\.?)(?:\s+|$)/i, "tsp"],
-    [/^(?:tablespoons?|tbsp\.?)(?:\s+|$)/i, "tbsp"],
-    [/^(?:cups?)(?:\s+|$)/i, "cup"],
-    [/^(?:pounds?|lbs?)(?:\s+|$)/i, "lb"],
-    [/^(?:ounces?|oz\.?)(?:\s+|$)/i, "oz"],
-    [/^(?:grams?|g)(?:\s+|$)/i, "g"],
-    [/^(?:kilograms?|kgs?)(?:\s+|$)/i, "kg"],
-    [/^(?:milliliters?|millilitres?|ml)(?:\s+|$)/i, "ml"],
-    [/^(?:liters?|litres?|l)(?:\s+|$)/i, "L"],
-    [/^(?:packages?|pkgs?)(?:\s+|$)/i, "package"],
-    [/^(?:cans?)(?:\s+|$)/i, "can"],
-    [/^(?:bottles?)(?:\s+|$)/i, "bottle"],
-    [/^(?:bunches?|bunch)(?:\s+|$)/i, "bunch"],
-    [/^(?:cloves?)(?:\s+|$)/i, "clove"],
-    [/^(?:heads?)(?:\s+|$)/i, "head"],
-    [/^(?:slices?)(?:\s+|$)/i, "slice"],
-    [/^(?:sticks?)(?:\s+|$)/i, "stick"],
-    [/^(?:sprigs?)(?:\s+|$)/i, "sprig"],
-    [/^(?:stalks?|stalk)(?:\s+|$)/i, "stalk"],
-    [/^(?:pinches?)(?:\s+|$)/i, "pinch"],
-    [/^(?:dashes?)(?:\s+|$)/i, "dash"],
-    [/^(?:jars?)(?:\s+|$)/i, "jar"],
-    [/^(?:bags?)(?:\s+|$)/i, "bag"],
-    [/^(?:boxes?)(?:\s+|$)/i, "box"],
-    [/^(?:packets?|sachets?)(?:\s+|$)/i, "packet"],
+    [/^(?:teaspoons?|tsp\.?)\s*/i, "tsp"],
+    [/^(?:tablespoons?|tbsp\.?)\s*/i, "tbsp"],
+    [/^(?:cups?)\s*/i, "cup"],
+    [/^(?:pounds?|lbs?)\s*/i, "lb"],
+    [/^(?:ounces?|oz\.?)\s*/i, "oz"],
+    [/^(?:grams?|g)\s*/i, "g"],
+    [/^(?:kilograms?|kgs?)\s*/i, "kg"],
+    [/^(?:milliliters?|millilitres?|ml)\s*/i, "ml"],
+    [/^(?:liters?|litres?|l)\s*/i, "L"],
+    [/^(?:packages?|pkgs?)\s*/i, "package"],
+    [/^(?:cans?)\s*/i, "can"],
+    [/^(?:bottles?)\s*/i, "bottle"],
+    [/^(?:bunches?|bunch)\s*/i, "bunch"],
+    [/^(?:cloves?)\s*/i, "clove"],
+    [/^(?:heads?)\s*/i, "head"],
+    [/^(?:slices?)\s*/i, "slice"],
+    [/^(?:sticks?)\s*/i, "stick"],
+    [/^(?:sprigs?)\s*/i, "sprig"],
+    [/^(?:stalks?|stalk)\s*/i, "stalk"],
+    [/^(?:pinches?)\s*/i, "pinch"],
+    [/^(?:dashes?)\s*/i, "dash"],
+    [/^(?:jars?)\s*/i, "jar"],
+    [/^(?:bags?)\s*/i, "bag"],
+    [/^(?:boxes?)\s*/i, "box"],
+    [/^(?:packets?|sachets?)\s*/i, "packet"],
   ];
 
   for (const [pattern, normalized] of unitAliases) {
@@ -136,42 +149,60 @@ export default function KitchenMealEditor({
   onDeleted,
 }) {
   const isEditing = Boolean(meal?.id);
+  const draftKey = getMealDraftKey(householdId, meal?.id);
+  const [initialDraft] = useState(() => readMealDraft(draftKey));
 
-  const [name, setName] = useState(meal?.name || "");
-  const [mealTypes, setMealTypes] = useState(meal?.meal_types || []);
+  const [name, setName] = useState(
+    () => initialDraft?.name ?? meal?.name ?? ""
+  );
 
-  const [selectedCategories, setSelectedCategories] = useState(
-    meal?.food_categories?.length
+  const [mealTypes, setMealTypes] = useState(
+    () => initialDraft?.mealTypes ?? meal?.meal_types ?? []
+  );
+
+  const [selectedCategories, setSelectedCategories] = useState(() =>
+    initialDraft?.selectedCategories ??
+    (meal?.food_categories?.length
       ? meal.food_categories
       : meal?.category
         ? [meal.category]
-        : []
+        : [])
   );
 
-  const [customCategory, setCustomCategory] = useState("");
-  const [theme, setTheme] = useState(meal?.theme || "");
-  const [notes, setNotes] = useState(meal?.notes || "");
+  const [customCategory, setCustomCategory] = useState(
+    () => initialDraft?.customCategory ?? ""
+  );
+
+  const [theme, setTheme] = useState(
+    () => initialDraft?.theme ?? meal?.theme ?? ""
+  );
+
+  const [notes, setNotes] = useState(
+    () => initialDraft?.notes ?? meal?.notes ?? ""
+  );
 
   const [prepTime, setPrepTime] = useState(
-    meal?.prep_time_minutes ?? ""
+    () => initialDraft?.prepTime ?? meal?.prep_time_minutes ?? ""
   );
 
   const [cookTime, setCookTime] = useState(
-    meal?.cook_time_minutes ?? ""
+    () => initialDraft?.cookTime ?? meal?.cook_time_minutes ?? ""
   );
 
   const [servings, setServings] = useState(
-    meal?.servings ?? ""
+    () => initialDraft?.servings ?? meal?.servings ?? ""
   );
 
-  const [instructions, setInstructions] = useState(
-    Array.isArray(meal?.instructions)
+  const [instructions, setInstructions] = useState(() =>
+    initialDraft?.instructions ??
+    (Array.isArray(meal?.instructions)
       ? meal.instructions.join("\n")
-      : meal?.instructions || ""
+      : meal?.instructions || "")
   );
 
-  const [ingredients, setIngredients] = useState(
-    meal?.meal_ingredients?.length
+  const [ingredients, setIngredients] = useState(() =>
+    initialDraft?.ingredients ??
+    (meal?.meal_ingredients?.length
       ? meal.meal_ingredients.map((item) => ({
           id: item.id || "",
           name: item.name || "",
@@ -180,41 +211,124 @@ export default function KitchenMealEditor({
           aisle: item.aisle || "Other",
           ingredient_type: item.ingredient_type || "shopping",
         }))
-      : [emptyIngredient()]
+      : [emptyIngredient()])
   );
 
   const [imageUrl, setImageUrl] = useState(
-    meal?.image_storage_path ? "" : meal?.image_url || ""
+    () => initialDraft?.imageUrl ?? (meal?.image_storage_path ? "" : meal?.image_url || "")
   );
 
   const [imageStoragePath, setImageStoragePath] = useState(
-    meal?.image_storage_path || ""
+    () => initialDraft?.imageStoragePath ?? meal?.image_storage_path ?? ""
   );
 
   const [originalImageStoragePath] = useState(
-    meal?.image_storage_path || ""
+    () => initialDraft?.originalImageStoragePath ?? meal?.image_storage_path ?? ""
   );
 
   const [imageFile, setImageFile] = useState(null);
 
-  const [imagePreview, setImagePreview] = useState(
-    meal?.display_image_url || meal?.image_url || ""
+  const [imageFileNeedsReselection, setImageFileNeedsReselection] = useState(
+    () => Boolean(initialDraft?.imageFileNeedsReselection)
   );
 
-  const [removeImage, setRemoveImage] = useState(false);
+  const [imagePreview, setImagePreview] = useState(
+    () => initialDraft?.imagePreview ??
+      meal?.display_image_url ??
+      meal?.image_url ??
+      ""
+  );
 
-  const [recipeImportUrl, setRecipeImportUrl] = useState("");
+  const [removeImage, setRemoveImage] = useState(
+    () => initialDraft?.removeImage ?? false
+  );
+
+  const [recipeImportUrl, setRecipeImportUrl] = useState(
+    () => initialDraft?.recipeImportUrl ?? ""
+  );
 
   const [sourceUrl, setSourceUrl] = useState(
-    meal?.source_url || ""
+    () => initialDraft?.sourceUrl ?? meal?.source_url ?? ""
   );
 
-  const [recipeImportMessage, setRecipeImportMessage] = useState("");
-  const [recipeImporting, setRecipeImporting] = useState(false);
+  const [recipeImportMessage, setRecipeImportMessage] = useState(
+    () => initialDraft?.recipeImportMessage ?? ""
+  );
 
+  const [recipeImporting, setRecipeImporting] = useState(false);
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState("");
+
+  // Automatically save the editable form as a local draft.
+  // Temporary state and File objects are deliberately excluded.
+  useEffect(() => {
+    const draft = {
+      name,
+      mealTypes,
+      selectedCategories,
+      customCategory,
+      theme,
+      notes,
+      prepTime,
+      cookTime,
+      servings,
+      instructions,
+      ingredients,
+      imageUrl,
+      imageStoragePath,
+      originalImageStoragePath,
+      imagePreview: imagePreview?.startsWith("blob:") ? "" : imagePreview,
+      imageFileNeedsReselection:
+        Boolean(imageFile) || imageFileNeedsReselection,
+      removeImage,
+      recipeImportUrl,
+      sourceUrl,
+      recipeImportMessage,
+    };
+
+    try {
+      localStorage.setItem(draftKey, JSON.stringify(draft));
+    } catch (draftError) {
+      console.warn("Could not save the meal editor draft:", draftError);
+    }
+  }, [
+    draftKey,
+    name,
+    mealTypes,
+    selectedCategories,
+    customCategory,
+    theme,
+    notes,
+    prepTime,
+    cookTime,
+    servings,
+    instructions,
+    ingredients,
+    imageUrl,
+    imageStoragePath,
+    originalImageStoragePath,
+    imagePreview,
+    imageFile,
+    imageFileNeedsReselection,
+    removeImage,
+    recipeImportUrl,
+    sourceUrl,
+    recipeImportMessage,
+  ]);
+
+  function clearMealDraft() {
+    try {
+      localStorage.removeItem(draftKey);
+    } catch (draftError) {
+      console.warn("Could not clear the meal editor draft:", draftError);
+    }
+  }
+
+  function handleCancel() {
+    clearMealDraft();
+    onCancel?.();
+  }
 
   function updateIngredient(index, field, value) {
     setIngredients((current) =>
@@ -305,45 +419,47 @@ export default function KitchenMealEditor({
   }
 
   async function saveCustomMeasurementUnits() {
-  const knownUnits = new Set(
-    [...DEFAULT_UNITS, ...measurementUnits].map((unit) =>
-      unit.trim().toLowerCase().replace(/\s+/g, " ")
-    )
-  );
+    const knownUnits = new Set(
+      [...DEFAULT_UNITS, ...measurementUnits].map((unit) =>
+        unit.trim().toLowerCase().replace(/\s+/g, " ")
+      )
+    );
 
-  const customUnits = [
-    ...new Set(
-      ingredients
-        .map((item) => String(item.unit || "").trim())
-        .filter(
-          (unit) =>
-            unit &&
-            !knownUnits.has(
-              unit.toLowerCase().replace(/\s+/g, " ")
-            )
-        )
-    ),
-  ];
+    const customUnits = [
+      ...new Set(
+        ingredients
+          .map((item) => String(item.unit || "").trim())
+          .filter(
+            (unit) =>
+              unit &&
+              !knownUnits.has(
+                unit.toLowerCase().replace(/\s+/g, " ")
+              )
+          )
+      ),
+    ];
 
-  for (const unit of customUnits) {
-    const { error: unitError } = await supabase
-      .from("household_measurement_units")
-      .insert({
-        household_id: householdId,
-        name: unit,
-        normalized_name: unit.toLowerCase().replace(/\s+/g, " "),
-      });
+    for (const unit of customUnits) {
+      const { error: unitError } = await supabase
+        .from("household_measurement_units")
+        .insert({
+          household_id: householdId,
+          name: unit,
+          normalized_name: unit.toLowerCase().replace(/\s+/g, " "),
+        });
 
-    if (unitError && unitError.code !== "23505") {
-      throw unitError;
+      if (unitError && unitError.code !== "23505") {
+        throw unitError;
+      }
     }
   }
-}
+
   function handleImageUrlChange(value) {
     setImageUrl(value);
     setImageStoragePath("");
     setRemoveImage(false);
     setImageFile(null);
+    setImageFileNeedsReselection(false);
     setImagePreview(value.trim());
   }
 
@@ -372,6 +488,7 @@ export default function KitchenMealEditor({
 
     setError("");
     setImageFile(file);
+    setImageFileNeedsReselection(false);
     setImageUrl("");
     setImageStoragePath("");
     setRemoveImage(false);
@@ -380,6 +497,7 @@ export default function KitchenMealEditor({
 
   function clearImage() {
     setImageFile(null);
+    setImageFileNeedsReselection(false);
     setImageUrl("");
     setImageStoragePath("");
     setImagePreview("");
@@ -426,7 +544,7 @@ export default function KitchenMealEditor({
     try {
       const { data, error: invokeError } =
         await supabase.functions.invoke("import-recipe", {
-            body: { url, householdId },
+          body: { url, householdId },
         });
 
       if (invokeError) throw invokeError;
@@ -456,6 +574,7 @@ export default function KitchenMealEditor({
 
       setImageUrl(importedImage);
       setImageFile(null);
+      setImageFileNeedsReselection(false);
       setImageStoragePath("");
       setImagePreview(importedImage);
       setRemoveImage(false);
@@ -636,6 +755,7 @@ export default function KitchenMealEditor({
       // It is no longer eligible for failure cleanup.
       newlyCreatedMealId = null;
 
+      clearMealDraft();
       await onSaved?.(savedMeal);
     } catch (saveError) {
       console.error("Could not save meal:", saveError);
@@ -677,6 +797,7 @@ export default function KitchenMealEditor({
 
     try {
       await deleteHouseholdMeal(householdId, meal.id);
+      clearMealDraft();
       await onDeleted?.();
     } catch (deleteError) {
       console.error("Could not delete meal:", deleteError);
@@ -702,7 +823,7 @@ export default function KitchenMealEditor({
         <button
           type="button"
           className="kitchen-secondary-button"
-          onClick={onCancel}
+          onClick={handleCancel}
           disabled={saving}
         >
           Cancel
@@ -947,6 +1068,13 @@ export default function KitchenMealEditor({
             <small>JPG, PNG or WebP. Maximum 5 MB.</small>
           </label>
 
+          {imageFileNeedsReselection && (
+            <p className="kitchen-editor-help" role="status">
+              A new image file was selected before this draft was interrupted.
+              Please select that image again before saving if you still want to use it.
+            </p>
+          )}
+
           {(imagePreview || imageStoragePath) && (
             <button
               type="button"
@@ -1136,7 +1264,7 @@ export default function KitchenMealEditor({
             <button
               type="button"
               className="kitchen-secondary-button"
-              onClick={onCancel}
+              onClick={handleCancel}
               disabled={saving || deleting}
             >
               Cancel

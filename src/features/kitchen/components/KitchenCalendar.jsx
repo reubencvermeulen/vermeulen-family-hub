@@ -284,13 +284,6 @@ export default function KitchenCalendar({
 
   return (
     <section className="kitchen-calendar">
-      <div className="kitchen-calendar-heading">
-        <div>
-          <div className="kitchen-eyebrow">MEAL PLANNING</div>
-          <h2>Meal Calendar</h2>
-          <p>Plan breakfast, lunch and dinner for your household.</p>
-        </div>
-      </div>
 
       <div className="kitchen-calendar-toolbar">
         <div className="kitchen-calendar-month-navigation">

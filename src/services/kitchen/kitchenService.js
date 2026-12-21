@@ -1,7 +1,41 @@
+
 import { supabase } from "../supabase/client";
 
 const IMAGE_BUCKET = "meal-images";
 const SIGNED_URL_EXPIRY = 60 * 60 * 24 * 7;
+
+function createUniqueImageId() {
+  const cryptoApi = globalThis.crypto;
+
+  // Use the native UUID function when available.
+  if (typeof cryptoApi?.randomUUID === "function") {
+    return cryptoApi.randomUUID();
+  }
+
+  // Fall back to generating a UUID using secure random values.
+  if (typeof cryptoApi?.getRandomValues === "function") {
+    const bytes = new Uint8Array(16);
+    cryptoApi.getRandomValues(bytes);
+
+    bytes[6] = (bytes[6] & 0x0f) | 0x40;
+    bytes[8] = (bytes[8] & 0x3f) | 0x80;
+
+    const hex = Array.from(bytes, (byte) =>
+      byte.toString(16).padStart(2, "0")
+    );
+
+    return [
+      hex.slice(0, 4).join(""),
+      hex.slice(4, 6).join(""),
+      hex.slice(6, 8).join(""),
+      hex.slice(8, 10).join(""),
+      hex.slice(10, 16).join(""),
+    ].join("-");
+  }
+
+  // Last-resort fallback for older browser environments.
+  return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+}
 
 function throwIfError(error, message) {
   if (error) {
@@ -142,7 +176,7 @@ export async function uploadMealImage(file, householdId, mealId) {
   };
 
   const filePath =
-    `${householdId}/${mealId}/${crypto.randomUUID()}.${extensions[file.type]}`;
+    `${householdId}/${mealId}/${createUniqueImageId()}.${extensions[file.type]}`;
 
   const { data, error } = await supabase.storage
     .from(IMAGE_BUCKET)
@@ -236,6 +270,7 @@ export async function saveHouseholdMeal({
   );
 
   // Prepare ingredient rows.
+  // A blank measurement is stored as NULL rather than "each".
   const ingredientRows = ingredients
     .filter((ingredient) => ingredient.name?.trim())
     .map((ingredient, index) => {
@@ -243,7 +278,7 @@ export async function saveHouseholdMeal({
         meal_id: savedMeal.id,
         name: ingredient.name.trim(),
         quantity: ingredient.quantity?.trim() || null,
-        unit: ingredient.unit?.trim() || "each",
+        unit: ingredient.unit?.trim() || null,
         aisle: ingredient.aisle || "Other",
         ingredient_type: ingredient.ingredient_type || "shopping",
         sort_order: index,

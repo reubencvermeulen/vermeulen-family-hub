@@ -1,6 +1,13 @@
 
 import { useMemo, useState } from "react";
 
+const MEAL_TYPE_FILTERS = [
+  "All",
+  "Breakfast",
+  "Lunch",
+  "Dinner",
+];
+
 export default function KitchenMeals({
   meals,
   onSelectMeal,
@@ -10,13 +17,21 @@ export default function KitchenMeals({
 }) {
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("All");
+  const [mealTypeFilter, setMealTypeFilter] = useState("All");
 
   const categories = useMemo(() => {
-    const values = meals
-      .map((meal) => meal.category)
-      .filter(Boolean);
+    const values = meals.flatMap((meal) =>
+      meal.food_categories?.length
+        ? meal.food_categories
+        : meal.category
+          ? [meal.category]
+          : []
+    );
 
-    return ["All", ...new Set(values)].sort((a, b) => {
+    return [
+      "All",
+      ...new Set(values.filter(Boolean)),
+    ].sort((a, b) => {
       if (a === "All") return -1;
       return a.localeCompare(b);
     });
@@ -26,6 +41,12 @@ export default function KitchenMeals({
     const searchTerm = search.trim().toLowerCase();
 
     return meals.filter((meal) => {
+      const mealCategories = meal.food_categories?.length
+        ? meal.food_categories
+        : meal.category
+          ? [meal.category]
+          : [];
+
       const matchesSearch =
         !searchTerm ||
         meal.name?.toLowerCase().includes(searchTerm) ||
@@ -37,11 +58,33 @@ export default function KitchenMeals({
 
       const matchesCategory =
         categoryFilter === "All" ||
-        meal.category === categoryFilter;
+        mealCategories.includes(categoryFilter);
 
-      return matchesSearch && matchesCategory;
+      const matchesMealType =
+        mealTypeFilter === "All" ||
+        (meal.meal_types ?? []).some(
+          (type) =>
+            type.toLowerCase() === mealTypeFilter.toLowerCase()
+        );
+
+      return (
+        matchesSearch &&
+        matchesCategory &&
+        matchesMealType
+      );
     });
-  }, [meals, search, categoryFilter]);
+  }, [meals, search, categoryFilter, mealTypeFilter]);
+
+  const hasActiveFilters =
+    Boolean(search) ||
+    categoryFilter !== "All" ||
+    mealTypeFilter !== "All";
+
+  function clearFilters() {
+    setSearch("");
+    setCategoryFilter("All");
+    setMealTypeFilter("All");
+  }
 
   return (
     <section className="kitchen-meals">
@@ -59,12 +102,16 @@ export default function KitchenMeals({
 
         <select
           value={categoryFilter}
-          onChange={(event) => setCategoryFilter(event.target.value)}
-          aria-label="Filter meals by category"
+          onChange={(event) =>
+            setCategoryFilter(event.target.value)
+          }
+          aria-label="Filter meals by food category"
         >
           {categories.map((category) => (
             <option key={category} value={category}>
-              {category === "All" ? "All categories" : category}
+              {category === "All"
+                ? "All categories"
+                : category}
             </option>
           ))}
         </select>
@@ -78,23 +125,37 @@ export default function KitchenMeals({
         </button>
       </div>
 
+      <div
+        className="kitchen-meal-type-filters"
+        role="group"
+        aria-label="Filter saved meals by meal type"
+      >
+        {MEAL_TYPE_FILTERS.map((type) => (
+          <button
+            key={type}
+            type="button"
+            className={
+              mealTypeFilter === type ? "active" : ""
+            }
+            onClick={() => setMealTypeFilter(type)}
+            aria-pressed={mealTypeFilter === type}
+          >
+            {type}
+          </button>
+        ))}
+      </div>
+
       <div className="kitchen-results-heading">
         <span>
           {filteredMeals.length}{" "}
           {filteredMeals.length === 1 ? "meal" : "meals"}
         </span>
 
-        {search || categoryFilter !== "All" ? (
-          <button
-            type="button"
-            onClick={() => {
-              setSearch("");
-              setCategoryFilter("All");
-            }}
-          >
+        {hasActiveFilters && (
+          <button type="button" onClick={clearFilters}>
             Clear filters
           </button>
-        ) : null}
+        )}
       </div>
 
       {filteredMeals.length === 0 ? (
@@ -104,7 +165,7 @@ export default function KitchenMeals({
           <p>
             {meals.length === 0
               ? "Start building your family collection by adding your first meal."
-              : "Try another search or choose a different category."}
+              : "Try another search or adjust your filters."}
           </p>
 
           {meals.length === 0 && (
@@ -127,11 +188,16 @@ export default function KitchenMeals({
               : [meal.category || "Other"];
 
             return (
-              <article className="kitchen-meal-card" key={meal.id}>
+              <article
+                className="kitchen-meal-card"
+                key={meal.id}
+              >
                 {meal.display_image_url || meal.image_url ? (
                   <img
                     className="kitchen-meal-card-image"
-                    src={meal.display_image_url || meal.image_url}
+                    src={
+                      meal.display_image_url || meal.image_url
+                    }
                     alt={meal.name}
                     loading="lazy"
                   />
@@ -140,7 +206,10 @@ export default function KitchenMeals({
                 <div className="kitchen-meal-card-content">
                   <div className="kitchen-meal-type-row">
                     {(meal.meal_types ?? []).map((type) => (
-                      <span className="kitchen-meal-type" key={type}>
+                      <span
+                        className="kitchen-meal-type"
+                        key={type}
+                      >
                         {type}
                       </span>
                     ))}

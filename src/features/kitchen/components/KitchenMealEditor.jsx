@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { supabase } from "../../../services/supabase/client";
 import {
@@ -55,7 +56,7 @@ function emptyIngredient() {
     id: "",
     name: "",
     quantity: "",
-    unit: "each",
+    unit: "",
     aisle: "Other",
     ingredient_type: "shopping",
   };
@@ -91,7 +92,7 @@ function parseImportedIngredient(rawValue) {
 
   const quantity = match[1].trim();
   let remainder = match[2].trim();
-  let unit = "each";
+  let unit = "";
 
   const unitAliases = [
     [/^(?:teaspoons?|tsp\.?)\s*/i, "tsp"],
@@ -144,6 +145,7 @@ export default function KitchenMealEditor({
   meal,
   foodCategories = DEFAULT_CATEGORIES,
   measurementUnits = DEFAULT_UNITS,
+  themes = [],
   onCancel,
   onSaved,
   onDeleted,
@@ -177,6 +179,17 @@ export default function KitchenMealEditor({
     () => initialDraft?.theme ?? meal?.theme ?? ""
   );
 
+  const [isCustomTheme, setIsCustomTheme] = useState(
+    () => initialDraft?.isCustomTheme ?? false
+  );
+
+  const availableThemes = [
+    ...new Set([...themes, meal?.theme, theme]),
+  ]
+    .map((item) => item?.trim())
+    .filter(Boolean)
+    .sort((a, b) => a.localeCompare(b));
+
   const [notes, setNotes] = useState(
     () => initialDraft?.notes ?? meal?.notes ?? ""
   );
@@ -207,7 +220,7 @@ export default function KitchenMealEditor({
           id: item.id || "",
           name: item.name || "",
           quantity: item.quantity || "",
-          unit: item.unit || "each",
+          unit: item.unit || "",
           aisle: item.aisle || "Other",
           ingredient_type: item.ingredient_type || "shopping",
         }))
@@ -269,6 +282,7 @@ export default function KitchenMealEditor({
       selectedCategories,
       customCategory,
       theme,
+      isCustomTheme,
       notes,
       prepTime,
       cookTime,
@@ -299,6 +313,7 @@ export default function KitchenMealEditor({
     selectedCategories,
     customCategory,
     theme,
+    isCustomTheme,
     notes,
     prepTime,
     cookTime,
@@ -859,7 +874,12 @@ export default function KitchenMealEditor({
 
             <div className="kitchen-editor-checks">
               {["Breakfast", "Lunch", "Dinner"].map((type) => (
-                <label key={type}>
+                <label
+                  key={type}
+                  className={`kitchen-editor-choice ${
+                    mealTypes.includes(type) ? "is-selected" : ""
+                  }`}
+                >
                   <input
                     type="checkbox"
                     checked={mealTypes.includes(type)}
@@ -882,7 +902,12 @@ export default function KitchenMealEditor({
               {[...new Set([...foodCategories, ...DEFAULT_CATEGORIES])]
                 .sort((a, b) => a.localeCompare(b))
                 .map((category) => (
-                  <label key={category}>
+                  <label
+                    key={category}
+                    className={`kitchen-editor-choice ${
+                      selectedCategories.includes(category) ? "is-selected" : ""
+                    }`}
+                  >
                     <input
                       type="checkbox"
                       checked={selectedCategories.includes(category)}
@@ -913,15 +938,42 @@ export default function KitchenMealEditor({
             </div>
           </div>
 
-          <label className="kitchen-editor-field">
+          <div className="kitchen-editor-field">
             <span>Theme</span>
-            <input
-              type="text"
-              value={theme}
-              onChange={(event) => setTheme(event.target.value)}
-              placeholder="e.g. Italian, Comfort Food, Summer"
-            />
-          </label>
+
+            <select
+              value={isCustomTheme ? "__custom__" : theme}
+              onChange={(event) => {
+                if (event.target.value === "__custom__") {
+                  setIsCustomTheme(true);
+                  setTheme("");
+                } else {
+                  setIsCustomTheme(false);
+                  setTheme(event.target.value);
+                }
+              }}
+            >
+              <option value="">No theme</option>
+
+              {availableThemes.map((item) => (
+                <option key={item} value={item}>
+                  {item}
+                </option>
+              ))}
+
+              <option value="__custom__">+ Add a custom theme</option>
+            </select>
+
+            {isCustomTheme && (
+              <input
+                type="text"
+                value={theme}
+                onChange={(event) => setTheme(event.target.value)}
+                placeholder="Enter a new theme"
+                autoFocus
+              />
+            )}
+          </div>
 
           <label className="kitchen-editor-field">
             <span>Notes</span>
@@ -1111,8 +1163,6 @@ export default function KitchenMealEditor({
                 key={ingredient.id || `new-${index}`}
               >
                 <div className="kitchen-editor-ingredient-heading">
-                  <strong>Ingredient {index + 1}</strong>
-
                   <button
                     type="button"
                     className="kitchen-editor-remove"

@@ -23,6 +23,16 @@ export default function Kitchen({ householdId }) {
   const calendar = useKitchenCalendar(householdId, meals);
   const shopping = useShoppingList(householdId, meals);
 
+  const themeOptions = [
+    ...new Set([
+      ...Object.values(calendar.weeklyThemes || {}),
+      ...meals.map((meal) => meal.theme),
+    ]),
+  ]
+    .map((theme) => theme?.trim())
+    .filter(Boolean)
+    .sort((a, b) => a.localeCompare(b));
+
   const storageKey = `family-kitchen-active-tab-${householdId || "default"}`;
   const editorKey = `family-kitchen-editor-${householdId || "default"}`;
 
@@ -194,6 +204,7 @@ export default function Kitchen({ householdId }) {
             meal={editorMeal}
             foodCategories={foodCategories}
             measurementUnits={measurementUnits}
+            themes={themeOptions}
             onCancel={handleCancelEditor}
             onSaved={handleSaved}
             onDeleted={handleDeleted}

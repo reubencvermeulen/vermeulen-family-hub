@@ -2806,3 +2806,160 @@
     font-size: 12px;
   }
 }
+
+/* =========================================================
+   PHASE 3 — SAVED MEALS AND MEAL DETAILS
+========================================================= */
+
+/* Saved meal type filters */
+.kitchen-meal-type-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 16px;
+}
+
+.kitchen-meal-type-filters button {
+  padding: 8px 17px;
+  border: 1px solid #dce5dc;
+  border-radius: 20px;
+  background: #fff;
+  color: #657468;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.kitchen-meal-type-filters button:hover {
+  border-color: #9caf9d;
+  color: #405b45;
+}
+
+.kitchen-meal-type-filters button.active {
+  background: #e9f0e8;
+  border-color: #9caf9d;
+  color: #315d45;
+}
+
+/* Meal type and category choices in the editor */
+.kitchen-editor-choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 13px;
+  border: 1px solid #dce5dc;
+  border-radius: 8px;
+  background: #fff;
+  color: #58675b;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.kitchen-editor-choice:hover {
+  border-color: #a8b9a8;
+}
+
+.kitchen-editor-choice.is-selected {
+  background: #eaf1e9;
+  border-color: #91a992;
+  color: #315d45;
+  font-weight: 600;
+}
+
+.kitchen-editor-choice input {
+  accent-color: #55775c;
+}
+
+/* Theme dropdown and custom theme input */
+.kitchen-editor-field select {
+  min-height: 43px;
+}
+
+.kitchen-editor-field select + input {
+  margin-top: 9px;
+}
+
+/* More compact ingredient entries */
+.kitchen-editor-ingredient {
+  padding: 13px 15px;
+  margin-bottom: 10px;
+  border: 1px solid #e4eae3;
+  border-radius: 10px;
+  background: #fbfcfa;
+}
+
+.kitchen-editor-ingredient-heading {
+  justify-content: flex-end;
+  margin-bottom: 7px;
+}
+
+.kitchen-editor-ingredient-grid {
+  grid-template-columns: minmax(0, 2fr) minmax(75px, 0.7fr)
+    minmax(110px, 1fr) minmax(110px, 1fr);
+  gap: 9px;
+}
+
+.kitchen-editor-ingredient-grid .kitchen-editor-field {
+  gap: 5px;
+}
+
+.kitchen-editor-ingredient-grid .kitchen-editor-field span {
+  font-size: 11px;
+}
+
+.kitchen-editor-ingredient-grid .kitchen-editor-field input,
+.kitchen-editor-ingredient-grid .kitchen-editor-field select {
+  min-height: 39px;
+  padding: 8px 10px;
+  font-size: 13px;
+}
+
+/* Keep ingredient type choices compact */
+.kitchen-editor-ingredient > .kitchen-editor-field {
+  margin-top: 10px;
+}
+
+.kitchen-editor-ingredient > .kitchen-editor-field > span {
+  font-size: 11px;
+}
+
+.kitchen-editor-ingredient .kitchen-editor-checks {
+  gap: 7px;
+}
+
+.kitchen-editor-ingredient .kitchen-editor-checks label {
+  padding: 6px 9px;
+  font-size: 11px;
+}
+
+/* Responsive refinements */
+@media (max-width: 900px) {
+  .kitchen-editor-ingredient-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 650px) {
+  .kitchen-meal-type-filters {
+    gap: 6px;
+  }
+
+  .kitchen-meal-type-filters button {
+    padding: 7px 12px;
+    font-size: 12px;
+  }
+
+  .kitchen-editor-ingredient {
+    padding: 11px;
+  }
+
+  .kitchen-editor-ingredient-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+}

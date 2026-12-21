@@ -27,7 +27,8 @@ function formatDate(dateKey) {
 }
 
 function getItemAmount(item) {
-  return [item.quantity, item.unit].filter(Boolean).join(" ");
+  return item.amountText ||
+    [item.quantity, item.unit].filter(Boolean).join(" ");
 }
 
 function buildShoppingText(items, startDate, endDate) {
@@ -355,39 +356,7 @@ export default function KitchenShoppingList({ shopping }) {
 
   return (
     <section className="kitchen-shopping">
-      <div className="kitchen-shopping-heading">
-        <div>
-          <div className="kitchen-shopping-eyebrow">
-            FAMILY SHOPPING
-          </div>
-          <h2>Shopping List</h2>
-          <p>
-            Ingredients from your planned meals, together with anything
-            you add manually.
-          </p>
-        </div>
-
-        <button
-          type="button"
-          className="kitchen-secondary-button"
-          onClick={refresh}
-          disabled={loading}
-        >
-          {loading ? "Refreshing..." : "Refresh"}
-        </button>
-      </div>
-
       <section className="kitchen-shopping-dates">
-        <div className="kitchen-shopping-section-heading">
-          <div>
-            <h3>Shopping dates</h3>
-            <p>
-              Meal ingredients planned within this date range will appear
-              below.
-            </p>
-          </div>
-        </div>
-
         <div className="kitchen-shopping-quick-ranges">
           <button
             type="button"
@@ -787,13 +756,12 @@ function ShoppingItemRow({
         </div>
 
         {item.type === "meal" && (
-          <div className="kitchen-shopping-item-source">
-            {item.mealName}
-            {item.plannedDate
-              ? ` · ${formatDate(item.plannedDate)}`
-              : ""}
-          </div>
-        )}
+  <div className="kitchen-shopping-item-source">
+    {item.mealSources?.length
+      ? item.mealSources.join(" · ")
+      : item.mealName}
+  </div>
+)}
 
         {item.type === "manual" && (
           <div className="kitchen-shopping-item-source">
@@ -825,15 +793,17 @@ function ShoppingItemRow({
           </>
         )}
 
-        <button
-          type="button"
-          className="kitchen-shopping-have-button"
-          onClick={onDismiss}
-          aria-label={`I already have ${item.name}`}
-          title="I already have this"
-        >
-          Have it
-        </button>
+        {item.type === "meal" && (
+  <button
+    type="button"
+    className="kitchen-shopping-have-button"
+    onClick={onDismiss}
+    aria-label={`I already have ${item.name}`}
+    title="I already have this"
+  >
+    Have it
+  </button>
+)}
       </div>
     </div>
   );

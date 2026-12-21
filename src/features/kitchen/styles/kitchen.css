@@ -3052,3 +3052,125 @@
   font-size: 11px;
   line-height: 1.3;
 }
+
+/* =========================================================
+   PHASE 6 — SHOPPING LIST REFINEMENTS
+========================================================= */
+
+/* Use the same available width as the other Kitchen pages. */
+.kitchen-shopping {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+}
+
+/* Compact date selector inspired by the reference layout. */
+.kitchen-shopping-dates {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 12px;
+  padding: 16px 18px;
+  margin-bottom: 18px;
+}
+
+.kitchen-shopping-quick-ranges {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: end;
+  margin: 0;
+}
+
+.kitchen-shopping-date-form {
+  display: flex;
+  align-items: end;
+  gap: 12px;
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.kitchen-shopping-date-form label {
+  flex: 0 1 200px;
+}
+
+.kitchen-shopping-date-form button {
+  margin-left: 2px;
+}
+
+.kitchen-shopping-range-button {
+  min-height: 42px;
+  padding: 8px 17px;
+  background: #fff;
+  font-size: 13px;
+}
+
+.kitchen-shopping-list-section {
+  padding: 20px 22px;
+}
+
+/* Keep meal source information readable when several meals
+   are associated with one combined ingredient. */
+.kitchen-shopping-item-source {
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+/* Manual items retain their own Edit and Delete actions. */
+.kitchen-shopping-item-actions {
+  flex-shrink: 0;
+}
+
+@media (max-width: 850px) {
+  .kitchen-shopping-dates {
+    grid-template-columns: 1fr;
+  }
+
+  .kitchen-shopping-date-form {
+    grid-column: 1;
+    grid-row: 1;
+    flex-wrap: wrap;
+  }
+
+  .kitchen-shopping-quick-ranges {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .kitchen-shopping-date-form label {
+    flex: 1 1 180px;
+  }
+}
+
+@media (max-width: 560px) {
+  .kitchen-shopping-dates,
+  .kitchen-shopping-list-section {
+    padding: 15px;
+  }
+
+  .kitchen-shopping-date-form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .kitchen-shopping-date-form button {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+
+  .kitchen-shopping-quick-ranges {
+    display: flex;
+  }
+
+  .kitchen-shopping-range-button {
+    flex: 1;
+  }
+
+  .kitchen-shopping-item {
+    gap: 9px;
+  }
+
+  .kitchen-shopping-item-actions {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+}

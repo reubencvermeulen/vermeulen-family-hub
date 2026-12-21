@@ -16,6 +16,7 @@ export default function Kitchen({ householdId }) {
     loading,
     error,
     refreshMeals,
+    updateMealRating,
     foodCategories,
     measurementUnits,
   } = useKitchenData(householdId);
@@ -100,7 +101,6 @@ export default function Kitchen({ householdId }) {
     }
   }, [loading, meals, editingMeal]);
 
-  // Do not mount the editor until the complete meal is available.
   const editorMeal =
     editingMeal?.id
       ? meals.find((item) => item.id === editingMeal.id) || null
@@ -237,6 +237,7 @@ export default function Kitchen({ householdId }) {
               onAddMeal={() => setEditingMeal(null)}
               onEditMeal={(meal) => setEditingMeal(meal)}
               onAddToCalendar={handleAddToCalendar}
+              onRateMeal={updateMealRating}
             />
           ) : (
             <KitchenShoppingList shopping={shopping} />

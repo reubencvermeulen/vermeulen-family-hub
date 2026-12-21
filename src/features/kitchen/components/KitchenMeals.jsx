@@ -14,10 +14,14 @@ export default function KitchenMeals({
   onAddMeal,
   onEditMeal,
   onAddToCalendar,
+  onRateMeal,
 }) {
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("All");
   const [mealTypeFilter, setMealTypeFilter] = useState("All");
+  const [ratingPickerMealId, setRatingPickerMealId] = useState(null);
+  const [savingRatings, setSavingRatings] = useState({});
+  const [ratingErrors, setRatingErrors] = useState({});
 
   const categories = useMemo(() => {
     const values = meals.flatMap((meal) =>
@@ -84,6 +88,40 @@ export default function KitchenMeals({
     setSearch("");
     setCategoryFilter("All");
     setMealTypeFilter("All");
+  }
+
+  async function handleRating(meal, rating) {
+    if (!onRateMeal || savingRatings[meal.id]) {
+      return;
+    }
+
+    setSavingRatings((current) => ({
+      ...current,
+      [meal.id]: true,
+    }));
+
+    setRatingErrors((current) => ({
+      ...current,
+      [meal.id]: "",
+    }));
+
+    try {
+      await onRateMeal(meal.id, rating);
+      setRatingPickerMealId(null);
+    } catch (error) {
+      console.error("Could not save meal rating:", error);
+
+      setRatingErrors((current) => ({
+        ...current,
+        [meal.id]:
+          error.message || "Could not save rating. Please try again.",
+      }));
+    } finally {
+      setSavingRatings((current) => ({
+        ...current,
+        [meal.id]: false,
+      }));
+    }
   }
 
   return (
@@ -182,6 +220,15 @@ export default function KitchenMeals({
         <div className="kitchen-meal-grid">
           {filteredMeals.map((meal) => {
             const ingredients = meal.meal_ingredients ?? [];
+            const hasImage = Boolean(
+              meal.display_image_url || meal.image_url
+            );
+            const hasRating = meal.rating != null;
+            const isRatingPickerOpen =
+              ratingPickerMealId === meal.id;
+            const isSavingRating = Boolean(
+              savingRatings[meal.id]
+            );
 
             const foodCategories = meal.food_categories?.length
               ? meal.food_categories
@@ -192,15 +239,85 @@ export default function KitchenMeals({
                 className="kitchen-meal-card"
                 key={meal.id}
               >
-                {meal.display_image_url || meal.image_url ? (
-                  <img
-                    className="kitchen-meal-card-image"
-                    src={
-                      meal.display_image_url || meal.image_url
-                    }
-                    alt={meal.name}
-                    loading="lazy"
-                  />
+                {hasImage ? (
+                  <>
+                    <img
+                      className="kitchen-meal-card-image"
+                      src={
+                        meal.display_image_url || meal.image_url
+                      }
+                      alt={meal.name}
+                      loading="lazy"
+                    />
+
+                    {hasRating ? (
+                      <div
+                        className="kitchen-meal-rating"
+                        role="group"
+                        aria-label={`Rating for ${meal.name}: ${meal.rating} out of 5 stars`}
+                      >
+                        {[1, 2, 3, 4, 5].map((star) => (
+                          <button
+                            key={star}
+                            type="button"
+                            className={`kitchen-meal-rating-star ${
+                              star <= meal.rating ? "is-active" : ""
+                            }`}
+                            onClick={() =>
+                              handleRating(meal, star)
+                            }
+                            disabled={isSavingRating}
+                            aria-label={`Rate ${meal.name} ${star} out of 5 stars`}
+                            aria-pressed={star === meal.rating}
+                            title={`${star} out of 5 stars`}
+                          >
+                            ★
+                          </button>
+                        ))}
+                      </div>
+                    ) : (
+                      <div className="kitchen-meal-rating">
+                        {isRatingPickerOpen ? (
+                          [1, 2, 3, 4, 5].map((star) => (
+                            <button
+                              key={star}
+                              type="button"
+                              className="kitchen-meal-rating-star"
+                              onClick={() =>
+                                handleRating(meal, star)
+                              }
+                              disabled={isSavingRating}
+                              aria-label={`Rate ${meal.name} ${star} out of 5 stars`}
+                              title={`${star} out of 5 stars`}
+                            >
+                              ★
+                            </button>
+                          ))
+                        ) : (
+                          <button
+                            type="button"
+                            className="kitchen-meal-rate-trigger"
+                            onClick={() =>
+                              setRatingPickerMealId(meal.id)
+                            }
+                            disabled={isSavingRating}
+                            aria-label={`Rate ${meal.name}`}
+                          >
+                            Rate
+                          </button>
+                        )}
+                      </div>
+                    )}
+
+                    {ratingErrors[meal.id] && (
+                      <div
+                        className="kitchen-meal-rating-error"
+                        role="alert"
+                      >
+                        {ratingErrors[meal.id]}
+                      </div>
+                    )}
+                  </>
                 ) : null}
 
                 <div className="kitchen-meal-card-content">

@@ -1,6 +1,10 @@
+
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "../../../services/supabase/client";
-import { getHouseholdMeals } from "../../../services/kitchen/kitchenService";
+import {
+  getHouseholdMeals,
+  updateHouseholdMealRating,
+} from "../../../services/kitchen/kitchenService";
 
 const DEFAULT_FOOD_CATEGORIES = [
   "Chicken",
@@ -125,6 +129,27 @@ export default function useKitchenData(householdId) {
     }
   }, [householdId]);
 
+  const updateMealRating = useCallback(
+    async (mealId, rating) => {
+      const updatedMeal = await updateHouseholdMealRating(
+        householdId,
+        mealId,
+        rating
+      );
+
+      setMeals((currentMeals) =>
+        currentMeals.map((meal) =>
+          meal.id === mealId
+            ? { ...meal, rating: updatedMeal.rating }
+            : meal
+        )
+      );
+
+      return updatedMeal;
+    },
+    [householdId]
+  );
+
   useEffect(() => {
     loadMeals();
   }, [loadMeals]);
@@ -136,5 +161,6 @@ export default function useKitchenData(householdId) {
     loading,
     error,
     refreshMeals: loadMeals,
+    updateMealRating,
   };
 }

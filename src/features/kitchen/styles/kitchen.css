@@ -2963,3 +2963,92 @@
     gap: 9px;
   }
 }
+
+ 
+/* =========================================================
+   PHASE 5 — SAVED MEAL RATINGS
+========================================================= */
+
+.kitchen-meal-card {
+  position: relative;
+}
+
+/* Star controls sit directly over the meal photograph */
+.kitchen-meal-rating {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 1px;
+}
+
+.kitchen-meal-rating-star {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 23px;
+  height: 27px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 19px;
+  line-height: 1;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+  cursor: pointer;
+  transition: color 0.15s ease, transform 0.15s ease;
+}
+
+.kitchen-meal-rating-star.is-active {
+  color: #fff;
+}
+
+.kitchen-meal-rating-star:hover:not(:disabled) {
+  color: #fff;
+  transform: scale(1.12);
+}
+
+.kitchen-meal-rating-star:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.kitchen-meal-rating-star:focus-visible,
+.kitchen-meal-rate-trigger:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 1px;
+  border-radius: 3px;
+}
+
+/* First-time rating control for unrated meals */
+.kitchen-meal-rate-trigger {
+  padding: 5px 9px;
+  border: none;
+  border-radius: 4px;
+  background: rgba(30, 38, 31, 0.48);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+.kitchen-meal-rate-trigger:hover {
+  background: rgba(30, 38, 31, 0.7);
+}
+
+.kitchen-meal-rating-error {
+  position: absolute;
+  top: 40px;
+  right: 8px;
+  z-index: 3;
+  max-width: 190px;
+  padding: 5px 7px;
+  border-radius: 4px;
+  background: rgba(45, 25, 25, 0.85);
+  color: #fff;
+  font-size: 11px;
+  line-height: 1.3;
+}

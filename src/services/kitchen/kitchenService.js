@@ -7,12 +7,10 @@ const SIGNED_URL_EXPIRY = 60 * 60 * 24 * 7;
 function createUniqueImageId() {
   const cryptoApi = globalThis.crypto;
 
-  // Use the native UUID function when available.
   if (typeof cryptoApi?.randomUUID === "function") {
     return cryptoApi.randomUUID();
   }
 
-  // Fall back to generating a UUID using secure random values.
   if (typeof cryptoApi?.getRandomValues === "function") {
     const bytes = new Uint8Array(16);
     cryptoApi.getRandomValues(bytes);
@@ -33,7 +31,6 @@ function createUniqueImageId() {
     ].join("-");
   }
 
-  // Last-resort fallback for older browser environments.
   return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 }
 
@@ -89,6 +86,7 @@ export async function getHouseholdMeals(householdId) {
       image_url,
       image_storage_path,
       source_url,
+      rating,
       meal_ingredients (
         id,
         name,
@@ -140,6 +138,40 @@ export async function getHouseholdMeals(householdId) {
       };
     })
   );
+}
+
+/* -------------------------------------------------------
+   UPDATE MEAL RATING
+------------------------------------------------------- */
+
+export async function updateHouseholdMealRating(
+  householdId,
+  mealId,
+  rating
+) {
+  if (!householdId || !mealId) {
+    throw new Error("Household and meal IDs are required.");
+  }
+
+  if (
+    !Number.isInteger(rating) ||
+    rating < 1 ||
+    rating > 5
+  ) {
+    throw new Error("A meal rating must be a whole number from 1 to 5.");
+  }
+
+  const { data, error } = await supabase
+    .from("meals")
+    .update({ rating })
+    .eq("id", mealId)
+    .eq("household_id", householdId)
+    .select("id, rating")
+    .single();
+
+  throwIfError(error, "Could not save meal rating.");
+
+  return data;
 }
 
 /* -------------------------------------------------------
@@ -253,7 +285,6 @@ export async function saveHouseholdMeal({
     savedMeal = data;
   }
 
-  // Get the IDs that existed before this save.
   const { data: previousIngredients, error: previousError } =
     await supabase
       .from("meal_ingredients")
@@ -269,8 +300,6 @@ export async function saveHouseholdMeal({
     (ingredient) => ingredient.id
   );
 
-  // Prepare ingredient rows.
-  // A blank measurement is stored as NULL rather than "each".
   const ingredientRows = ingredients
     .filter((ingredient) => ingredient.name?.trim())
     .map((ingredient, index) => {
@@ -295,7 +324,6 @@ export async function saveHouseholdMeal({
     .map((row) => row.id)
     .filter(Boolean);
 
-  // Save new and edited ingredients first.
   if (ingredientRows.length > 0) {
     const { error } = await supabase
       .from("meal_ingredients")
@@ -304,7 +332,6 @@ export async function saveHouseholdMeal({
     throwIfError(error, "Could not save meal ingredients.");
   }
 
-  // Delete only previously existing ingredients omitted from the editor.
   const removedIds = previousIds.filter(
     (id) => !retainedIds.includes(id)
   );
@@ -319,7 +346,6 @@ export async function saveHouseholdMeal({
     throwIfError(error, "Could not remove deleted ingredients.");
   }
 
-  // Remove the previous Storage image only after the save succeeds.
   const oldImagePath = meal.original_image_storage_path;
   const newImagePath = meal.image_storage_path;
 

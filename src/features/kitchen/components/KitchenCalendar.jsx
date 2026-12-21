@@ -3,11 +3,27 @@ import { useEffect, useMemo, useState } from "react";
 import { toDateKey } from "../hooks/useKitchenCalendar";
 
 const VIEW_STORAGE_KEY = "vermeulenKitchenCalendarView";
+const MEAL_DATALIST_ID = "kitchen-calendar-saved-meals";
 
 const SLOT_LABELS = {
   breakfast: "Breakfast",
   lunch: "Lunch",
   dinner: "Dinner",
+};
+
+const SLOT_FIELDS = {
+  breakfast: {
+    meal: "breakfast_meal_id",
+    custom: "breakfast_custom_meal",
+  },
+  lunch: {
+    meal: "lunch_meal_id",
+    custom: "lunch_custom_meal",
+  },
+  dinner: {
+    meal: "meal_id",
+    custom: "custom_meal",
+  },
 };
 
 function getMonthDates(year, month) {
@@ -17,6 +33,7 @@ function getMonthDates(year, month) {
 
 function getDateLabel(dateKey) {
   const [year, month, day] = dateKey.split("-").map(Number);
+
   return new Date(year, month - 1, day).toLocaleDateString(undefined, {
     weekday: "long",
     month: "long",
@@ -60,6 +77,7 @@ export default function KitchenCalendar({
 
   const [viewMode, setViewMode] = useState(getInitialView);
   const [selectedDate, setSelectedDate] = useState("");
+
   const [draftMeals, setDraftMeals] = useState({
     breakfast_meal_id: "",
     breakfast_custom_meal: "",
@@ -151,6 +169,47 @@ export default function KitchenCalendar({
     }));
   }
 
+  // Display either the selected saved meal or the custom meal text.
+  function getSlotInputValue(slot) {
+    const fields = SLOT_FIELDS[slot];
+    const selectedMealId = draftMeals[fields.meal];
+
+    if (selectedMealId) {
+      const selectedMeal = meals.find(
+        (meal) => String(meal.id) === String(selectedMealId)
+      );
+
+      if (selectedMeal) return selectedMeal.name;
+    }
+
+    return draftMeals[fields.custom] || "";
+  }
+
+  // Match typed text to an existing saved meal where possible.
+  // Otherwise, keep it as a custom meal.
+  function updateSlotInput(slot, value) {
+    const fields = SLOT_FIELDS[slot];
+
+    const matchingMeal = meals.find(
+      (meal) =>
+        meal.name.trim().toLowerCase() === value.trim().toLowerCase()
+    );
+
+    if (matchingMeal && value.trim()) {
+      setDraftMeals((previous) => ({
+        ...previous,
+        [fields.meal]: String(matchingMeal.id),
+        [fields.custom]: "",
+      }));
+    } else {
+      setDraftMeals((previous) => ({
+        ...previous,
+        [fields.meal]: "",
+        [fields.custom]: value,
+      }));
+    }
+  }
+
   async function handleSaveDate(event) {
     event.preventDefault();
     if (!selectedDate) return;
@@ -235,6 +294,7 @@ export default function KitchenCalendar({
       await addMealToDate(addMealDate, addMealSlot, addMealId);
       setAddMealDialog(false);
       setAddMealId("");
+      setEditorError("");
       onAddMealRequestHandled?.();
     } catch (addError) {
       setEditorError(addError.message || "Could not add this meal.");
@@ -251,11 +311,22 @@ export default function KitchenCalendar({
     };
   }
 
-  function renderMealLine(label, meal) {
+  function renderMealLine(slot, meal, compact = false) {
     if (!meal) return null;
 
+    const label = compact
+      ? slot === "breakfast"
+        ? "B"
+        : slot === "lunch"
+          ? "L"
+          : "D"
+      : SLOT_LABELS[slot];
+
     return (
-      <span className="kitchen-calendar-meal-line" key={label}>
+      <span
+        className={`kitchen-calendar-meal-line kitchen-calendar-meal-${slot}`}
+        key={slot}
+      >
         <strong>{label}:</strong> {meal.name}
       </span>
     );
@@ -284,7 +355,6 @@ export default function KitchenCalendar({
 
   return (
     <section className="kitchen-calendar">
-
       <div className="kitchen-calendar-toolbar">
         <div className="kitchen-calendar-month-navigation">
           <button
@@ -398,9 +468,15 @@ export default function KitchenCalendar({
                   </span>
                 )}
 
-                {renderMealLine("B", dayMeals.breakfast)}
-                {renderMealLine("L", dayMeals.lunch)}
-                {renderMealLine("D", dayMeals.dinner)}
+                {renderMealLine(
+                  "breakfast",
+                  dayMeals.breakfast,
+                  true
+                )}
+
+                {renderMealLine("lunch", dayMeals.lunch, true)}
+
+                {renderMealLine("dinner", dayMeals.dinner, true)}
 
                 {!dayMeals.breakfast &&
                   !dayMeals.lunch &&
@@ -446,18 +522,9 @@ export default function KitchenCalendar({
                     </span>
                   )}
 
-                  {renderMealLine(
-                    SLOT_LABELS.breakfast,
-                    dayMeals.breakfast
-                  )}
-                  {renderMealLine(
-                    SLOT_LABELS.lunch,
-                    dayMeals.lunch
-                  )}
-                  {renderMealLine(
-                    SLOT_LABELS.dinner,
-                    dayMeals.dinner
-                  )}
+                  {renderMealLine("breakfast", dayMeals.breakfast)}
+                  {renderMealLine("lunch", dayMeals.lunch)}
+                  {renderMealLine("dinner", dayMeals.dinner)}
 
                   {!dayMeals.breakfast &&
                     !dayMeals.lunch &&
@@ -509,59 +576,34 @@ export default function KitchenCalendar({
             </div>
 
             <form onSubmit={handleSaveDate}>
-              {["breakfast", "lunch", "dinner"].map((slot) => {
-                const mealField =
-                  slot === "breakfast"
-                    ? "breakfast_meal_id"
-                    : slot === "lunch"
-                      ? "lunch_meal_id"
-                      : "meal_id";
+              <datalist id={MEAL_DATALIST_ID}>
+                {meals.map((meal) => (
+                  <option value={meal.name} key={meal.id} />
+                ))}
+              </datalist>
 
-                const customField =
-                  slot === "breakfast"
-                    ? "breakfast_custom_meal"
-                    : slot === "lunch"
-                      ? "lunch_custom_meal"
-                      : "custom_meal";
+              {["breakfast", "lunch", "dinner"].map((slot) => (
+                <div
+                  className={`kitchen-calendar-editor-slot kitchen-calendar-editor-${slot}`}
+                  key={slot}
+                >
+                  <label htmlFor={`calendar-${slot}`}>
+                    {SLOT_LABELS[slot]}
+                  </label>
 
-                return (
-                  <div className="kitchen-calendar-editor-slot" key={slot}>
-                    <label htmlFor={`calendar-${slot}`}>
-                      {SLOT_LABELS[slot]}
-                    </label>
-
-                    <select
-                      id={`calendar-${slot}`}
-                      value={draftMeals[mealField]}
-                      onChange={(event) => {
-                        updateDraft(mealField, event.target.value);
-                        if (event.target.value) {
-                          updateDraft(customField, "");
-                        }
-                      }}
-                    >
-                      <option value="">No saved meal selected</option>
-                      {meals.map((meal) => (
-                        <option value={meal.id} key={meal.id}>
-                          {meal.name}
-                        </option>
-                      ))}
-                    </select>
-
-                    <input
-                      type="text"
-                      value={draftMeals[customField]}
-                      onChange={(event) => {
-                        updateDraft(customField, event.target.value);
-                        if (event.target.value.trim()) {
-                          updateDraft(mealField, "");
-                        }
-                      }}
-                      placeholder="Or enter a custom meal"
-                    />
-                  </div>
-                );
-              })}
+                  <input
+                    id={`calendar-${slot}`}
+                    type="text"
+                    list={MEAL_DATALIST_ID}
+                    autoComplete="off"
+                    value={getSlotInputValue(slot)}
+                    onChange={(event) =>
+                      updateSlotInput(slot, event.target.value)
+                    }
+                    placeholder="Search saved meals or enter a custom meal"
+                  />
+                </div>
+              ))}
 
               <div className="kitchen-calendar-editor-slot">
                 <label htmlFor="calendar-day-notes">Notes</label>

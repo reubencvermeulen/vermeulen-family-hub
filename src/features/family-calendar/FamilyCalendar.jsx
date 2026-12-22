@@ -155,6 +155,7 @@ function FamilyCalendar({ householdId, userId }) {
       start_time: event.start_time || "",
       end_time: event.end_time || "",
       category_id: event.category_id || "",
+      is_important: Boolean(event.is_important),
       location: event.location || "",
       notes: event.notes || "",
       participant_ids: participantIds,
@@ -235,7 +236,7 @@ function FamilyCalendar({ householdId, userId }) {
 
     const content = (
       <>
-        <div
+        <span
           className="calendar-event-dot"
           style={{
             backgroundColor: item._birthday
@@ -244,41 +245,40 @@ function FamilyCalendar({ householdId, userId }) {
           }}
         />
 
-        <div>
-          <strong>
-            {item._birthdayProfile
-              ? `${item._birthdayProfile.avatar || "🎂"} ${item.title} (${item._birthdayAge})`
-              : item.title}
-          </strong>
+        <span className="calendar-event-row-main">
+          <span className="calendar-event-row-heading">
+            <strong>
+              {item._birthdayProfile
+                ? `${item._birthdayProfile.avatar || "🎂"} ${item.title} (${item._birthdayAge})`
+                : item.title}
+            </strong>
+            {item.is_important && !item._birthday && (
+              <span className="calendar-important-badge">
+                <span aria-hidden="true">★</span> Important
+              </span>
+            )}
+          </span>
 
-          <small>
-            {item._birthday
-              ? "Birthday"
-              : formatEventTime(item)}
-            {category && !item._birthday
-              ? ` · ${category.name}`
-              : ""}
-          </small>
+          <span className="calendar-event-row-meta">
+            {item._birthday ? "Birthday" : formatEventTime(item)}
+            {category && !item._birthday ? ` · ${category.name}` : ""}
+          </span>
 
           {people.length > 0 && (
-            <small>
-              {people
-                .map((person) => person.display_name)
-                .join(", ")}
-            </small>
+            <span className="calendar-event-row-meta">
+              {people.map((person) => person.display_name).join(", ")}
+            </span>
           )}
-
-          {item.location && <small>{item.location}</small>}
-
+          {item.location && (
+            <span className="calendar-event-row-meta">{item.location}</span>
+          )}
           {item._isOccurrence && (
-            <small>
-              Recurring event ·{" "}
-              {item._isOverride
-                ? "This occurrence was changed"
-                : "Part of a series"}
-            </small>
+            <span className="calendar-event-row-meta calendar-event-recurring">
+              Recurring event · {item._isOverride ? "This occurrence was changed" : "Part of a series"}
+            </span>
           )}
-        </div>
+        </span>
+        {!item._birthday && <span className="calendar-event-row-arrow" aria-hidden="true">›</span>}
       </>
     );
 
@@ -466,7 +466,7 @@ function FamilyCalendar({ householdId, userId }) {
                               }}
                               title={item.title}
                             >
-                              {item.title}
+                              {item.is_important ? `★ ${item.title}` : item.title}
                             </span>
                           );
                         })}
@@ -536,7 +536,12 @@ function FamilyCalendar({ householdId, userId }) {
                                     className="calendar-list-event-dot"
                                     style={{ backgroundColor: color }}
                                   />
-                                  <span>{item.title}</span>
+                                  <span className="calendar-list-event-title">
+                                    {item.is_important && !item._birthday && (
+                                      <span className="calendar-important-inline" aria-label="Important event">★ </span>
+                                    )}
+                                    {item.title}
+                                  </span>
                                   <small>
                                     {item._birthday
                                       ? "Birthday"

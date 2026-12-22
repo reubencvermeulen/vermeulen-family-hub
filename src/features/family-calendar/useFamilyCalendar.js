@@ -286,6 +286,7 @@ export default function useFamilyCalendar({
         ? null
         : formData.end_time || null,
       category_id: formData.category_id || null,
+      is_important: Boolean(formData.is_important),
       location: formData.location.trim() || null,
       notes: formData.notes.trim() || null,
     };

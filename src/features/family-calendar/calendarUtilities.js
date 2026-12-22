@@ -30,6 +30,7 @@ export function emptyEventForm(date, creatorProfileId) {
     start_time: "",
     end_time: "",
     category_id: "",
+    is_important: false,
     location: "",
     notes: "",
     participant_ids: creatorProfileId ? [creatorProfileId] : [],

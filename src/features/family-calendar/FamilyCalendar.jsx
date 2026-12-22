@@ -39,6 +39,16 @@ function formatBirthdayDate(date) {
   });
 }
 
+const VIEW_STORAGE_KEY = "vermeulenFamilyCalendarView";
+
+function getInitialView() {
+  try {
+    return localStorage.getItem(VIEW_STORAGE_KEY) || "month";
+  } catch {
+    return "month";
+  }
+}
+
 function FamilyCalendar({ householdId, userId }) {
   const [visibleMonth, setVisibleMonth] = useState(
     () => monthStart(new Date())
@@ -47,6 +57,8 @@ function FamilyCalendar({ householdId, userId }) {
   const [selectedDate, setSelectedDate] = useState(
     () => dateKey(new Date())
   );
+
+  const [viewMode, setViewMode] = useState(getInitialView);
 
   const [showForm, setShowForm] = useState(false);
   const [editingEvent, setEditingEvent] = useState(null);
@@ -189,6 +201,16 @@ function FamilyCalendar({ householdId, userId }) {
     }
   }
 
+  function changeView(nextView) {
+    setViewMode(nextView);
+
+    try {
+      localStorage.setItem(VIEW_STORAGE_KEY, nextView);
+    } catch {
+      // The calendar still works if browser storage is unavailable.
+    }
+  }
+
   function changeMonth(amount) {
     setVisibleMonth(
       (current) =>
@@ -298,40 +320,70 @@ function FamilyCalendar({ householdId, userId }) {
             One shared calendar for everything happening in your family.
           </p>
         </div>
-
-        <button
-          className="calendar-toolbar calendar-add-button"
-          onClick={() => openAddForm()}
-        >
-          + Add Event
-        </button>
       </div>
 
-      <div
-        className="calendar-toolbar"
-        style={{ marginBottom: 16 }}
-      >
-        <button
-          onClick={() => changeMonth(-1)}
-          aria-label="Previous month"
-        >
-          ‹
-        </button>
+      <div className="calendar-toolbar">
+        <div className="calendar-month-navigation">
+          <button
+            type="button"
+            onClick={() => changeMonth(-1)}
+            aria-label="Previous month"
+          >
+            ‹
+          </button>
 
-        <button onClick={goToToday}>Today</button>
+          <div className="calendar-month-label">
+            {visibleMonth.toLocaleDateString(undefined, {
+              month: "long",
+              year: "numeric",
+            })}
+          </div>
 
-        <button
-          onClick={() => changeMonth(1)}
-          aria-label="Next month"
-        >
-          ›
-        </button>
+          <button
+            type="button"
+            onClick={() => changeMonth(1)}
+            aria-label="Next month"
+          >
+            ›
+          </button>
 
-        <div className="calendar-month-label">
-          {visibleMonth.toLocaleDateString(undefined, {
-            month: "long",
-            year: "numeric",
-          })}
+          <button
+            type="button"
+            className="calendar-today-button"
+            onClick={goToToday}
+          >
+            Today
+          </button>
+        </div>
+
+        <div className="calendar-toolbar-actions">
+          <button
+            type="button"
+            className="calendar-add-button"
+            onClick={() => openAddForm()}
+          >
+            + Add Event
+          </button>
+
+          <div className="calendar-view-switch" aria-label="Calendar view">
+            <button
+              type="button"
+              className={viewMode === "month" ? "active" : ""}
+              aria-pressed={viewMode === "month"}
+              onClick={() => changeView("month")}
+            >
+              Month
+            </button>
+
+            <button
+              type="button"
+              className={viewMode === "list" ? "active" : ""}
+              aria-pressed={viewMode === "list"}
+              onClick={() => changeView("list")}
+            >
+              List
+            </button>
+          </div>
         </div>
       </div>
 
@@ -348,83 +400,167 @@ function FamilyCalendar({ householdId, userId }) {
       ) : (
         <div className="calendar-layout">
           <div className="calendar-panel">
-            <div className="calendar-weekdays">
-              {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map(
-                (day) => (
-                  <div className="calendar-weekday" key={day}>
-                    {day}
-                  </div>
-                )
-              )}
-            </div>
-
-            <div className="calendar-grid">
-              {calendarDays.map((day) => {
-                const key = dateKey(day);
-                const dayEvents = eventsByDate.get(key) || [];
-
-                const isOutside =
-                  day.getMonth() !== visibleMonth.getMonth();
-
-                const isToday =
-                  key === dateKey(new Date());
-
-                return (
-                  <button
-                    key={key}
-                    className={`calendar-day ${
-                      isOutside ? "outside" : ""
-                    } ${
-                      selectedDate === key ? "selected" : ""
-                    } ${isToday ? "today" : ""}`}
-                    onClick={() => setSelectedDate(key)}
-                    onDoubleClick={() => openAddForm(key)}
-                    aria-label={`${formatLongDate(key)}${
-                      dayEvents.length
-                        ? `, ${dayEvents.length} events`
-                        : ""
-                    }`}
-                  >
-                    <span className="calendar-day-number">
-                      {day.getDate()}
-                    </span>
-
-                    {dayEvents.slice(0, 3).map((item) => {
-                      const category = categoryById.get(
-                        item.category_id
-                      );
-
-                      const color = item._birthday
-                        ? "#E9A4B8"
-                        : category?.color_hex || "#A6AAA6";
-
-                      return (
-                        <span
-                          key={item.id}
-                          className={`calendar-event-chip ${
-                            item._birthday ? "birthday" : ""
-                          }`}
-                          style={{
-                            backgroundColor: `${color}30`,
-                            color: "#34453a",
-                            borderLeft: `3px solid ${color}`,
-                          }}
-                          title={item.title}
-                        >
-                          {item.title}
-                        </span>
-                      );
-                    })}
-
-                    {dayEvents.length > 3 && (
-                      <div className="calendar-more">
-                        +{dayEvents.length - 3} more
+            {viewMode === "month" ? (
+              <>
+                <div className="calendar-weekdays">
+                  {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map(
+                    (day) => (
+                      <div className="calendar-weekday" key={day}>
+                        {day}
                       </div>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
+                    )
+                  )}
+                </div>
+
+                <div className="calendar-grid">
+                  {calendarDays.map((day) => {
+                    const key = dateKey(day);
+                    const dayEvents = eventsByDate.get(key) || [];
+
+                    const isOutside =
+                      day.getMonth() !== visibleMonth.getMonth();
+
+                    const isToday =
+                      key === dateKey(new Date());
+
+                    return (
+                      <button
+                        type="button"
+                        key={key}
+                        className={`calendar-day ${
+                          isOutside ? "outside" : ""
+                        } ${
+                          selectedDate === key ? "selected" : ""
+                        } ${isToday ? "today" : ""}`}
+                        onClick={() => setSelectedDate(key)}
+                        onDoubleClick={() => openAddForm(key)}
+                        aria-label={`${formatLongDate(key)}${
+                          dayEvents.length
+                            ? `, ${dayEvents.length} events`
+                            : ""
+                        }`}
+                      >
+                        <span className="calendar-day-number">
+                          {day.getDate()}
+                        </span>
+
+                        {dayEvents.slice(0, 3).map((item) => {
+                          const category = categoryById.get(
+                            item.category_id
+                          );
+
+                          const color = item._birthday
+                            ? "#E9A4B8"
+                            : category?.color_hex || "#A6AAA6";
+
+                          return (
+                            <span
+                              key={item.id}
+                              className={`calendar-event-chip ${
+                                item._birthday ? "birthday" : ""
+                              }`}
+                              style={{
+                                backgroundColor: `${color}30`,
+                                color: "#34453a",
+                                borderLeft: `3px solid ${color}`,
+                              }}
+                              title={item.title}
+                            >
+                              {item.title}
+                            </span>
+                          );
+                        })}
+
+                        {dayEvents.length > 3 && (
+                          <div className="calendar-more">
+                            +{dayEvents.length - 3} more
+                          </div>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </>
+            ) : (
+              <div className="calendar-list">
+                {calendarDays
+                  .filter(
+                    (day) =>
+                      day.getMonth() === visibleMonth.getMonth() &&
+                      day.getFullYear() === visibleMonth.getFullYear()
+                  )
+                  .map((day) => {
+                    const key = dateKey(day);
+                    const dayEvents = eventsByDate.get(key) || [];
+                    const isToday = key === dateKey(new Date());
+
+                    return (
+                      <button
+                        type="button"
+                        key={key}
+                        className={`calendar-list-day ${
+                          isToday ? "today" : ""
+                        } ${selectedDate === key ? "selected" : ""}`}
+                        onClick={() => setSelectedDate(key)}
+                        aria-label={`${formatLongDate(key)}${
+                          dayEvents.length
+                            ? `, ${dayEvents.length} events`
+                            : ", no events"
+                        }`}
+                      >
+                        <span className="calendar-list-date">
+                          <span>
+                            {day.toLocaleDateString(undefined, {
+                              weekday: "short",
+                            })}
+                          </span>
+                          <strong>{day.getDate()}</strong>
+                        </span>
+
+                        <span className="calendar-list-content">
+                          {dayEvents.length > 0 ? (
+                            dayEvents.map((item) => {
+                              const category = categoryById.get(
+                                item.category_id
+                              );
+                              const color = item._birthday
+                                ? "#E9A4B8"
+                                : category?.color_hex || "#A6AAA6";
+
+                              return (
+                                <span
+                                  className="calendar-list-event"
+                                  key={item.id}
+                                >
+                                  <span
+                                    className="calendar-list-event-dot"
+                                    style={{ backgroundColor: color }}
+                                  />
+                                  <span>{item.title}</span>
+                                  <small>
+                                    {item._birthday
+                                      ? "Birthday"
+                                      : formatEventTime(item)}
+                                    {category && !item._birthday
+                                      ? ` · ${category.name}`
+                                      : ""}
+                                  </small>
+                                </span>
+                              );
+                            })
+                          ) : (
+                            <span className="calendar-list-empty">
+                              No events
+                            </span>
+                          )}
+                        </span>
+
+                        <span className="calendar-list-arrow">›</span>
+                      </button>
+                    );
+                  })}
+              </div>
+            )}
           </div>
 
           <aside className="calendar-side-panel">
@@ -443,8 +579,7 @@ function FamilyCalendar({ householdId, userId }) {
             )}
 
             <button
-              className="secondary-button"
-              style={{ width: "100%", marginTop: 13 }}
+              className="calendar-add-to-day-button"
               onClick={() => openAddForm(selectedDate)}
             >
               + Add to this day

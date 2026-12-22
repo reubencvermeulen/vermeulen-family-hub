@@ -264,13 +264,13 @@ export default function KitchenRecipe({ meal, onBack }) {
         ← Back to meals
       </button>
 
-      {meal.image_url && (
-        <img
-          className="kitchen-recipe-image"
-          src={meal.image_url}
-          alt={meal.name}
-        />
-      )}
+      {(meal.display_image_url || meal.image_url) && (
+  <img
+    className="kitchen-recipe-image"
+    src={meal.display_image_url || meal.image_url}
+    alt={meal.name}
+  />
+)}
 
       <header className={`kitchen-recipe-heading ${cookingMode ? "cooking-mode" : ""}`}>
         <div>

@@ -10,7 +10,11 @@ import KitchenCalendar from "./components/KitchenCalendar";
 import KitchenShoppingList from "./components/KitchenShoppingList";
 import "./styles/kitchen.css";
 
-export default function Kitchen({ householdId }) {
+export default function Kitchen({
+  householdId,
+  requestedMealId = null,
+  onRequestedMealOpened,
+}) {
   const {
     meals,
     loading,
@@ -100,6 +104,30 @@ export default function Kitchen({ householdId }) {
       setEditingMeal(completeMeal);
     }
   }, [loading, meals, editingMeal]);
+
+  // Open a recipe requested by the Dashboard.
+  useEffect(() => {
+    if (!requestedMealId || loading) return;
+
+    const requestedMeal = meals.find(
+      (meal) => meal.id === requestedMealId
+    );
+
+    if (requestedMeal) {
+      localStorage.removeItem(editorKey);
+      setEditingMeal(undefined);
+      setActiveTab("meals");
+      setSelectedMeal(requestedMeal);
+    }
+
+    onRequestedMealOpened?.();
+  }, [
+    requestedMealId,
+    loading,
+    meals,
+    editorKey,
+    onRequestedMealOpened,
+  ]);
 
   const editorMeal =
     editingMeal?.id

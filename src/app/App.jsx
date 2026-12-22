@@ -1,5 +1,5 @@
 
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useState } from "react";
 
 import useAuthSession from "../features/authentication/useAuthSession";
 import LoginScreen from "../features/authentication/LoginScreen";
@@ -40,6 +40,9 @@ function App() {
     handleSignOut,
   } = useAuthSession();
 
+  const [requestedKitchenMealId, setRequestedKitchenMealId] =
+    useState(null);
+
   if (loading) {
     return (
       <div className="auth-loading">
@@ -51,6 +54,11 @@ function App() {
 
   if (!session || !householdInfo) {
     return <LoginScreen onSignIn={handleSignIn} error={authError} />;
+  }
+
+  function handleSelectKitchenMeal(mealId) {
+    setRequestedKitchenMealId(mealId);
+    // The Dashboard's navigateTo callback handles page navigation.
   }
 
   return (
@@ -70,17 +78,23 @@ function App() {
               today={today}
               navigateTo={navigateTo}
               householdId={householdInfo.household.id}
+              onSelectKitchenMeal={(mealId) => {
+                handleSelectKitchenMeal(mealId);
+                navigateTo("kitchen");
+              }}
             />
           ) : activePage === "tasks" ? (
             <TasksChoresPage
               householdId={householdInfo.household.id}
             />
-            
           ) : activePage === "kitchen" ? (
             <KitchenPage
-               householdId={householdInfo.household.id}
-             />
-            
+              householdId={householdInfo.household.id}
+              requestedMealId={requestedKitchenMealId}
+              onRequestedMealOpened={() =>
+                setRequestedKitchenMealId(null)
+              }
+            />
           ) : activePage === "calendar" ? (
             <FamilyCalendar
               householdId={householdInfo.household.id}

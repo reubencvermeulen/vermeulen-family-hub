@@ -491,3 +491,150 @@
     min-height: 0;
   }
 }
+
+/* ========================================
+   FAMILY KITCHEN DASHBOARD WIDGET
+======================================== */
+
+.family-kitchen-widget {
+  min-height: 250px;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.family-kitchen-widget:focus-visible {
+  outline: 3px solid #9bb8a0;
+  outline-offset: 3px;
+}
+
+.family-kitchen-view-link {
+  padding: 5px 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.family-kitchen-section-label {
+  margin-bottom: 9px;
+  color: #718477;
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 0.8px;
+}
+
+.family-kitchen-today {
+  margin-top: 1px;
+}
+
+.family-kitchen-today-list,
+.family-kitchen-upcoming-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.family-kitchen-today-item,
+.family-kitchen-upcoming-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+
+.family-kitchen-meal-slot {
+  flex: 0 0 70px;
+  color: #849087;
+  font-size: 11px;
+}
+
+.family-kitchen-meal-link {
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: transparent;
+  color: #405347;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.family-kitchen-meal-link:hover {
+  color: #63836a;
+  text-decoration: underline;
+}
+
+.family-kitchen-meal-link:focus-visible,
+.family-kitchen-view-link:focus-visible,
+.family-kitchen-retry:focus-visible {
+  outline: 2px solid #9bb8a0;
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+
+.family-kitchen-upcoming {
+  margin-top: 16px;
+  padding-top: 13px;
+  border-top: 1px solid #edf1ed;
+}
+
+.family-kitchen-upcoming-day {
+  flex: 0 0 80px;
+  color: #849087;
+  font-size: 11px;
+}
+
+.family-kitchen-upcoming-item .family-kitchen-meal-link {
+  flex: 1;
+}
+
+.family-kitchen-widget-message {
+  margin: 0 !important;
+  color: #849087 !important;
+  font-size: 12px !important;
+  line-height: 1.5 !important;
+}
+
+.family-kitchen-widget-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 9px;
+  margin-top: 8px;
+}
+
+.family-kitchen-retry {
+  padding: 5px 0;
+  border: 0;
+  background: transparent;
+  color: #63836a;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+@media (max-width: 700px) {
+  .family-kitchen-widget {
+    min-height: 0;
+  }
+
+  .family-kitchen-today-item,
+  .family-kitchen-upcoming-item {
+    gap: 8px;
+  }
+
+  .family-kitchen-meal-slot {
+    flex-basis: 65px;
+  }
+
+  .family-kitchen-upcoming-day {
+    flex-basis: 75px;
+  }
+}

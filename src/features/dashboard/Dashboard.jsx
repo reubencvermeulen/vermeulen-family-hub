@@ -1,3 +1,4 @@
+
 import React from "react";
 import {
   ChoresDashboardWidget,
@@ -5,8 +6,14 @@ import {
 } from "../tasks/TaskDashboardWidgets";
 import "./dashboard.css";
 import UpcomingEventsWidget from "./UpcomingEventsWidget";
+import FamilyKitchenWidget from "./FamilyKitchenWidget";
 
-function Dashboard({ today, navigateTo, householdId }) {
+function Dashboard({
+  today,
+  navigateTo,
+  householdId,
+  onSelectKitchenMeal,
+}) {
   return (
     <>
       <section className="welcome-section">
@@ -18,6 +25,7 @@ function Dashboard({ today, navigateTo, householdId }) {
             and make everyday routines a little easier.
           </p>
         </div>
+
         <div className="date-card">
           <span>TODAY</span>
           <strong>{today}</strong>
@@ -31,26 +39,23 @@ function Dashboard({ today, navigateTo, householdId }) {
             <p>A quick look at what's happening in your family.</p>
           </div>
         </div>
+
         <div className="widget-grid">
           <ChoresDashboardWidget
             householdId={householdId}
-             navigateTo={navigateTo}
-            />
+            navigateTo={navigateTo}
+          />
 
           <UpcomingEventsWidget
             householdId={householdId}
             navigateTo={navigateTo}
           />
 
-          <button className="dashboard-widget" onClick={() => navigateTo("kitchen")}>
-            <div className="widget-top">
-              <div className="module-icon">♨</div>
-              <span className="widget-link">View meals →</span>
-            </div>
-            <div className="widget-title">This Week's Meals</div>
-            <p>Your family's meal plan and what's coming up in the kitchen.</p>
-            <div className="widget-status">Family Kitchen</div>
-          </button>
+          <FamilyKitchenWidget
+            householdId={householdId}
+            navigateTo={navigateTo}
+            onSelectMeal={onSelectKitchenMeal}
+          />
 
           <TasksDashboardWidget
             householdId={householdId}
@@ -62,6 +67,7 @@ function Dashboard({ today, navigateTo, householdId }) {
       <section className="dashboard-bottom">
         <div className="coming-soon-card">
           <div className="coming-soon-icon">♥</div>
+
           <div>
             <span className="eyebrow">BUILT FOR FAMILY LIFE</span>
             <h2>Everything connected.</h2>
@@ -72,10 +78,12 @@ function Dashboard({ today, navigateTo, householdId }) {
           </div>
         </div>
       </section>
-      <footer className="dashboard-footer">Vermeulen Family Hub</footer>
+
+      <footer className="dashboard-footer">
+        Vermeulen Family Hub
+      </footer>
     </>
   );
 }
-
 
 export default Dashboard;

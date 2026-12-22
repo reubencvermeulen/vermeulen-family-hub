@@ -2,6 +2,7 @@
 import { useCallback, useMemo, useState } from "react";
 
 import CalendarEventForm from "./CalendarEventForm";
+import CalendarApprovalInbox from "./CalendarApprovalInbox";
 import useFamilyCalendar from "./useFamilyCalendar";
 
 import {
@@ -61,6 +62,8 @@ function FamilyCalendar({ householdId, userId }) {
   const [viewMode, setViewMode] = useState(getInitialView);
 
   const [showForm, setShowForm] = useState(false);
+  const [showApprovalInbox, setShowApprovalInbox] = useState(false);
+  const [activeApproval, setActiveApproval] = useState(null);
   const [editingEvent, setEditingEvent] = useState(null);
 
   const [formData, setFormData] = useState(
@@ -86,6 +89,7 @@ function FamilyCalendar({ householdId, userId }) {
     saveEvent,
     removeEvent,
     baseEvents,
+    pendingApprovals,
   } = useFamilyCalendar({
     householdId,
     visibleMonth,
@@ -108,6 +112,7 @@ function FamilyCalendar({ householdId, userId }) {
   const closeForm = useCallback(() => {
     setShowForm(false);
     setEditingEvent(null);
+    setActiveApproval(null);
     setError("");
   }, [setError]);
 
@@ -177,6 +182,7 @@ function FamilyCalendar({ householdId, userId }) {
         formData,
         editingEvent,
         editScope,
+        approvalId: activeApproval?.id || null,
       });
 
       setSelectedDate(formData.start_date);
@@ -186,9 +192,40 @@ function FamilyCalendar({ householdId, userId }) {
 
       setShowForm(false);
       setEditingEvent(null);
+      setActiveApproval(null);
     } catch {
       // The hook stores the error for display in the form.
     }
+  }
+
+  function openApproval(approval) {
+    const proposed = approval.proposed_event || {};
+    const date = proposed.start_date || dateKey(new Date());
+    setEditingEvent(null);
+    setEditScope("occurrence");
+    setActiveApproval(approval);
+    setFormData({
+      ...emptyEventForm(date, null),
+      title: proposed.title || "",
+      start_date: date,
+      end_date: proposed.end_date || date,
+      is_all_day: proposed.is_all_day ?? true,
+      start_time: proposed.start_time || "",
+      end_time: proposed.end_time || "",
+      category_id: proposed.category_id || "",
+      is_important: Boolean(proposed.is_important),
+      location: proposed.location || "",
+      notes: proposed.notes || "",
+      participant_ids: Array.isArray(proposed.participant_ids)
+        ? proposed.participant_ids
+        : [],
+      recurrence_rule: proposed.recurrence_rule || "",
+      recurrence_until: proposed.recurrence_until || "",
+      recurrence_count: proposed.recurrence_count || "",
+    });
+    setError("");
+    setShowApprovalInbox(false);
+    setShowForm(true);
   }
 
   async function handleDelete() {
@@ -363,6 +400,31 @@ function FamilyCalendar({ householdId, userId }) {
             onClick={() => openAddForm()}
           >
             + Add Event
+          </button>
+          <button
+            type="button"
+            className="calendar-approval-inbox-button"
+            onClick={() => setShowApprovalInbox(true)}
+            aria-label={`Open pending approvals, ${pendingApprovals.filter((item) => item.status === "pending").length} pending`}
+            title="Pending event approvals"
+          >
+            <svg
+  width="18"
+  height="18"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  strokeWidth="1.8"
+  strokeLinecap="round"
+  strokeLinejoin="round"
+  aria-hidden="true"
+>
+  <path d="M22 12h-6l-2 3h-4l-2-3H2" />
+  <path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11Z" />
+</svg>
+            <span className="calendar-approval-count">
+              {pendingApprovals.filter((item) => item.status === "pending").length}
+            </span>
           </button>
 
           <div className="calendar-view-switch" aria-label="Calendar view">
@@ -633,6 +695,14 @@ function FamilyCalendar({ householdId, userId }) {
         </div>
       )}
 
+      {showApprovalInbox && (
+        <CalendarApprovalInbox
+          approvals={pendingApprovals}
+          onClose={() => setShowApprovalInbox(false)}
+          onOpenApproval={openApproval}
+        />
+      )}
+
       {showForm && (
         <CalendarEventForm
           categories={categories}
@@ -640,6 +710,7 @@ function FamilyCalendar({ householdId, userId }) {
           formData={formData}
           setFormData={setFormData}
           editingEvent={editingEvent}
+          originalApproval={activeApproval}
           editScope={editScope}
           setEditScope={setEditScope}
           saving={saving}

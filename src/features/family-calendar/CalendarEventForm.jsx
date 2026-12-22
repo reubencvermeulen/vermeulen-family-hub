@@ -6,6 +6,7 @@ function CalendarEventForm({
   formData,
   setFormData,
   editingEvent,
+  originalApproval,
   editScope,
   setEditScope,
   saving,
@@ -133,6 +134,31 @@ function CalendarEventForm({
         </header>
 
         <form onSubmit={handleSubmit}>
+          {originalApproval && (
+            <section className="calendar-original-shared-content">
+              <div className="calendar-original-shared-heading">
+                <strong>Original shared content</strong>
+                <span>{originalApproval.source_type || "Shared item"}</span>
+              </div>
+              {originalApproval.original_subject && (
+                <p><b>Subject:</b> {originalApproval.original_subject}</p>
+              )}
+              {originalApproval.original_sender && (
+                <p><b>From:</b> {originalApproval.original_sender}</p>
+              )}
+              {originalApproval.original_content && (
+                <blockquote>{originalApproval.original_content}</blockquote>
+              )}
+              {originalApproval.original_image_path && (
+                <p className="calendar-original-image-note">
+                  An attached image is stored with this approval.
+                </p>
+              )}
+              {!originalApproval.original_content && !originalApproval.original_subject && !originalApproval.original_sender && !originalApproval.original_image_path && (
+                <p>No original message content was attached to this approval.</p>
+              )}
+            </section>
+          )}
           {editingEvent?._isOccurrence && (
             <div className="calendar-field calendar-field-full calendar-edit-scope">
               <label htmlFor="calendar-edit-scope">Apply changes to</label>
@@ -419,7 +445,7 @@ function CalendarEventForm({
                 Cancel
               </button>
               <button type="submit" className="calendar-save-button" disabled={saving}>
-                {saving ? "Saving..." : "Save Event"}
+                {saving ? "Saving..." : originalApproval ? "Save & Approve" : "Save Event"}
               </button>
             </div>
           </footer>

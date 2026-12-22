@@ -235,3 +235,46 @@ export async function saveCalendarEventException(exception) {
 
   if (error) throw error;
 }
+
+// Pending calendar approvals are household-scoped and parent-only via RLS.
+export async function getCalendarPendingApprovals(householdId) {
+  const { data, error } = await supabase
+    .from("calendar_pending_approvals")
+    .select("*")
+    .eq("household_id", householdId)
+    .order("created_at", { ascending: false });
+
+  if (error) throw error;
+  return data || [];
+}
+
+export async function markCalendarApprovalApproved(
+  approvalId,
+  householdId,
+  eventId
+) {
+  const {
+    data: { user },
+    error: userError,
+  } = await supabase.auth.getUser();
+
+  if (userError) throw userError;
+  if (!user) throw new Error("You must be signed in to approve an event.");
+
+  const { data, error } = await supabase
+    .from("calendar_pending_approvals")
+    .update({
+      status: "approved",
+      approved_event_id: eventId,
+      approved_by: user.id,
+      approved_at: new Date().toISOString(),
+    })
+    .eq("id", approvalId)
+    .eq("household_id", householdId)
+    .eq("status", "pending")
+    .select()
+    .single();
+
+  if (error) throw error;
+  return data;
+}

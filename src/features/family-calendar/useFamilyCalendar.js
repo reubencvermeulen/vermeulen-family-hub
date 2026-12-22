@@ -10,6 +10,8 @@ import {
   deleteCalendarEvent,
   replaceCalendarEventParticipants,
   saveCalendarEventException,
+  getCalendarPendingApprovals,
+  markCalendarApprovalApproved,
 } from "../../services/household/calendarService";
 
 import {
@@ -33,6 +35,7 @@ export default function useFamilyCalendar({
   const [baseEvents, setBaseEvents] = useState([]);
   const [participantsByEvent, setParticipantsByEvent] = useState({});
   const [exceptions, setExceptions] = useState([]);
+  const [pendingApprovals, setPendingApprovals] = useState([]);
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -69,10 +72,12 @@ export default function useFamilyCalendar({
         categoryRows,
         profileRows,
         eventData,
+        approvalRows,
       ] = await Promise.all([
         getCalendarCategories(householdId),
         getFamilyProfiles(householdId),
         getCalendarEventData(householdId),
+        getCalendarPendingApprovals(householdId),
       ]);
 
       if (requestId !== requestIdRef.current) return;
@@ -82,6 +87,7 @@ export default function useFamilyCalendar({
       setBaseEvents(eventData.events);
       setExceptions(eventData.exceptions);
       setParticipantsByEvent(eventData.participantsByEvent);
+      setPendingApprovals(approvalRows);
     } catch (err) {
       if (requestId !== requestIdRef.current) return;
 
@@ -228,6 +234,7 @@ export default function useFamilyCalendar({
     formData,
     editingEvent,
     editScope,
+    approvalId = null,
   }) {
     if (!formData.title.trim()) {
       throw new Error("Please enter an event title.");
@@ -306,6 +313,7 @@ export default function useFamilyCalendar({
     setError("");
 
     try {
+      let savedEventId = null;
       if (!editingEvent) {
         const savedEvent = await createCalendarEvent({
           ...eventData,
@@ -313,6 +321,7 @@ export default function useFamilyCalendar({
           household_id: householdId,
         });
 
+        savedEventId = savedEvent.id;
         await replaceCalendarEventParticipants(
           householdId,
           savedEvent.id,
@@ -343,6 +352,7 @@ export default function useFamilyCalendar({
             )
           : await createCalendarEvent(overrideData);
 
+        savedEventId = overrideRow.id;
         await replaceCalendarEventParticipants(
           householdId,
           overrideRow.id,
@@ -361,7 +371,7 @@ export default function useFamilyCalendar({
           ? editingEvent._seriesId
           : editingEvent.id;
 
-        await updateCalendarEvent(
+        const updatedEvent = await updateCalendarEvent(
           seriesId,
           householdId,
           {
@@ -369,11 +379,20 @@ export default function useFamilyCalendar({
             ...recurrenceData,
           }
         );
+        savedEventId = updatedEvent.id;
 
         await replaceCalendarEventParticipants(
           householdId,
           seriesId,
           formData.participant_ids
+        );
+      }
+
+      if (approvalId && savedEventId) {
+        await markCalendarApprovalApproved(
+          approvalId,
+          householdId,
+          savedEventId
         );
       }
 
@@ -436,6 +455,7 @@ export default function useFamilyCalendar({
     categories,
     profiles,
     baseEvents,
+    pendingApprovals,
     participantsByEvent,
     loading,
     saving,

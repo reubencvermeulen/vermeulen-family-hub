@@ -1187,4 +1187,39 @@ export const calendarStyles = `
   }
 }
 
+.calendar-original-shared-content {
+  padding: 13px 14px;
+  margin: 0 0 16px;
+  border: 1px solid #dfe8df;
+  border-left: 3px solid #78977e;
+  border-radius: 9px;
+  background: #f7f9f6;
+  color: #536357;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.calendar-original-shared-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+  color: #3d5945;
+}
+.calendar-original-shared-heading span {
+  color: #879188;
+  font-size: 10px;
+  text-transform: capitalize;
+}
+.calendar-original-shared-content p { margin: 5px 0; }
+.calendar-original-shared-content blockquote {
+  margin: 9px 0 0;
+  padding: 9px 11px;
+  border-left: 2px solid #c6d5c7;
+  background: #fff;
+  white-space: pre-wrap;
+}
+.calendar-original-image-note { color: #78847b; font-style: italic; }
+
+
 `;

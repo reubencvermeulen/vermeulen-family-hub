@@ -6,10 +6,64 @@ export async function getCalendarCategories(householdId) {
     .from("calendar_categories")
     .select("*")
     .eq("household_id", householdId)
-    .order("sort_order", { ascending: true });
+    .order("sort_order", { ascending: true })
+    .order("name", { ascending: true });
 
   if (error) throw error;
   return data || [];
+}
+
+// Create a category for the active household.
+export async function createCalendarCategory(householdId, category) {
+  const { data, error } = await supabase
+    .from("calendar_categories")
+    .insert({
+      household_id: householdId,
+      name: category.name.trim(),
+      color_hex: category.color_hex,
+      sort_order: category.sort_order ?? 0,
+      is_default: false,
+    })
+    .select()
+    .single();
+
+  if (error) throw error;
+  return data;
+}
+
+// Update a category without changing its household ownership.
+export async function updateCalendarCategory(
+  categoryId,
+  householdId,
+  changes
+) {
+  const safeChanges = {
+    name: changes.name.trim(),
+    color_hex: changes.color_hex,
+  };
+
+  const { data, error } = await supabase
+    .from("calendar_categories")
+    .update(safeChanges)
+    .eq("id", categoryId)
+    .eq("household_id", householdId)
+    .select()
+    .single();
+
+  if (error) throw error;
+  return data;
+}
+
+// Delete a category. PostgreSQL's event foreign key prevents deleting
+// categories that are still assigned to calendar events.
+export async function deleteCalendarCategory(categoryId, householdId) {
+  const { error } = await supabase
+    .from("calendar_categories")
+    .delete()
+    .eq("id", categoryId)
+    .eq("household_id", householdId);
+
+  if (error) throw error;
 }
 
 // Load events that overlap a selected date range.
@@ -47,7 +101,6 @@ export async function getCalendarEventData(householdId) {
 
   const events = eventResult.data || [];
   const eventIds = events.map((event) => event.id);
-
   let participants = [];
 
   if (eventIds.length > 0) {

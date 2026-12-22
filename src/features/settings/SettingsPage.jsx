@@ -1,7 +1,33 @@
-
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import FamilyMembersPage from "../family-members/FamilyMembersPage";
 import useKitchenCalendar from "../kitchen/hooks/useKitchenCalendar";
+import {
+  createCalendarCategory,
+  deleteCalendarCategory,
+  getCalendarCategories,
+  updateCalendarCategory,
+} from "../../services/household/calendarService";
+import "./calendarCategorySettings.css";
+
+const DEFAULT_CATEGORY_COLOR = "#A6AAA6";
+
+function isBirthdayCategory(category) {
+  return ["birthday", "birthdays"].includes(
+    category.name?.trim().toLowerCase()
+  );
+}
+
+function categoryErrorMessage(error) {
+  if (error?.code === "23505") {
+    return "A category with that name already exists. Please choose another name.";
+  }
+
+  if (error?.code === "23503") {
+    return "This category is assigned to existing events. Reassign those events before deleting it.";
+  }
+
+  return error?.message || "Something went wrong. Please try again.";
+}
 
 function SettingsPage({ householdId }) {
   const [showFamilyMembers, setShowFamilyMembers] = useState(false);
@@ -9,6 +35,18 @@ function SettingsPage({ householdId }) {
   const [themeDrafts, setThemeDrafts] = useState({});
   const [themeError, setThemeError] = useState("");
   const [themeMessage, setThemeMessage] = useState("");
+
+  const [showCategories, setShowCategories] = useState(false);
+  const [categories, setCategories] = useState([]);
+  const [categoriesLoading, setCategoriesLoading] = useState(false);
+  const [categoriesSaving, setCategoriesSaving] = useState(false);
+  const [categoryError, setCategoryError] = useState("");
+  const [categoryMessage, setCategoryMessage] = useState("");
+  const [editingCategory, setEditingCategory] = useState(null);
+  const [categoryName, setCategoryName] = useState("");
+  const [categoryColor, setCategoryColor] = useState(
+    DEFAULT_CATEGORY_COLOR
+  );
 
   const calendar = useKitchenCalendar(householdId);
 
@@ -20,6 +58,39 @@ function SettingsPage({ householdId }) {
     saving,
     saveWeeklyTheme,
   } = calendar;
+
+  useEffect(() => {
+    if (!showCategories || !householdId) return;
+
+    let cancelled = false;
+
+    async function loadCategories() {
+      setCategoriesLoading(true);
+      setCategoryError("");
+
+      try {
+        const rows = await getCalendarCategories(householdId);
+
+        if (!cancelled) {
+          setCategories(rows);
+        }
+      } catch (loadError) {
+        if (!cancelled) {
+          setCategoryError(categoryErrorMessage(loadError));
+        }
+      } finally {
+        if (!cancelled) {
+          setCategoriesLoading(false);
+        }
+      }
+    }
+
+    loadCategories();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [showCategories, householdId]);
 
   function openWeeklyThemes() {
     setThemeDrafts({ ...weeklyThemes });
@@ -58,6 +129,146 @@ function SettingsPage({ householdId }) {
     }
   }
 
+  function openCategoryManager() {
+    setEditingCategory(null);
+    setCategoryName("");
+    setCategoryColor(DEFAULT_CATEGORY_COLOR);
+    setCategoryError("");
+    setCategoryMessage("");
+    setShowCategories(true);
+  }
+
+  function closeCategoryManager() {
+    if (categoriesSaving) return;
+
+    setShowCategories(false);
+    setEditingCategory(null);
+    setCategoryError("");
+  }
+
+  function startNewCategory() {
+    setEditingCategory(null);
+    setCategoryName("");
+    setCategoryColor(DEFAULT_CATEGORY_COLOR);
+    setCategoryError("");
+    setCategoryMessage("");
+  }
+
+  function startEditingCategory(category) {
+    setEditingCategory(category);
+    setCategoryName(category.name);
+    setCategoryColor(
+      category.color_hex || DEFAULT_CATEGORY_COLOR
+    );
+    setCategoryError("");
+    setCategoryMessage("");
+  }
+
+  async function refreshCategories() {
+    const rows = await getCalendarCategories(householdId);
+    setCategories(rows);
+  }
+
+  async function handleSaveCategory(event) {
+    event.preventDefault();
+
+    const trimmedName = categoryName.trim();
+
+    if (!trimmedName) {
+      setCategoryError("Please enter a category name.");
+      return;
+    }
+
+    if (trimmedName.length > 40) {
+      setCategoryError(
+        "Category names must be 40 characters or fewer."
+      );
+      return;
+    }
+
+    setCategoriesSaving(true);
+    setCategoryError("");
+    setCategoryMessage("");
+
+    try {
+      if (editingCategory) {
+        await updateCalendarCategory(
+          editingCategory.id,
+          householdId,
+          {
+            name: isBirthdayCategory(editingCategory)
+              ? editingCategory.name
+              : trimmedName,
+            color_hex: categoryColor,
+          }
+        );
+
+        setCategoryMessage("Category updated.");
+      } else {
+        const nextSortOrder =
+          categories.reduce(
+            (highest, item) =>
+              Math.max(
+                highest,
+                Number(item.sort_order) || 0
+              ),
+            0
+          ) + 1;
+
+        await createCalendarCategory(householdId, {
+          name: trimmedName,
+          color_hex: categoryColor,
+          sort_order: nextSortOrder,
+        });
+
+        setCategoryMessage("Category added.");
+      }
+
+      await refreshCategories();
+
+      setEditingCategory(null);
+      setCategoryName("");
+      setCategoryColor(DEFAULT_CATEGORY_COLOR);
+    } catch (saveError) {
+      setCategoryError(categoryErrorMessage(saveError));
+    } finally {
+      setCategoriesSaving(false);
+    }
+  }
+
+  async function handleDeleteCategory(category) {
+    if (isBirthdayCategory(category)) return;
+
+    const confirmed = window.confirm(
+      `Delete the “${category.name}” category? This cannot be undone.`
+    );
+
+    if (!confirmed) return;
+
+    setCategoriesSaving(true);
+    setCategoryError("");
+    setCategoryMessage("");
+
+    try {
+      await deleteCalendarCategory(
+        category.id,
+        householdId
+      );
+
+      await refreshCategories();
+
+      if (editingCategory?.id === category.id) {
+        startNewCategory();
+      }
+
+      setCategoryMessage("Category deleted.");
+    } catch (deleteError) {
+      setCategoryError(categoryErrorMessage(deleteError));
+    } finally {
+      setCategoriesSaving(false);
+    }
+  }
+
   if (showFamilyMembers) {
     return (
       <FamilyMembersPage
@@ -92,6 +303,24 @@ function SettingsPage({ householdId }) {
       </div>
 
       <div className="settings-section">
+        <h2>Family Calendar</h2>
+        <p>
+          Manage the event categories used throughout your family
+          calendar. These categories belong to your household and
+          can have their own colours.
+        </p>
+
+        <button
+          className="primary-button"
+          type="button"
+          onClick={openCategoryManager}
+          disabled={!householdId}
+        >
+          Manage Event Categories →
+        </button>
+      </div>
+
+      <div className="settings-section">
         <h2>Family Kitchen</h2>
         <p>
           Manage the weekly meal themes used by your Family Kitchen
@@ -110,7 +339,9 @@ function SettingsPage({ householdId }) {
           onClick={openWeeklyThemes}
           disabled={loading}
         >
-          {loading ? "Loading themes..." : "Manage Weekly Themes →"}
+          {loading
+            ? "Loading themes..."
+            : "Manage Weekly Themes →"}
         </button>
 
         {error && (
@@ -138,8 +369,9 @@ function SettingsPage({ householdId }) {
                   Weekly Themes
                 </h3>
                 <p>
-                  Set a theme for each weekday. Quick Fill uses these
-                  themes to find matching saved meals in your Kitchen.
+                  Set a theme for each weekday. Quick Fill uses
+                  these themes to find matching saved meals in
+                  your Kitchen.
                 </p>
               </div>
 
@@ -213,6 +445,230 @@ function SettingsPage({ householdId }) {
                 </div>
               </form>
             )}
+          </section>
+        </div>
+      )}
+
+      {showCategories && (
+        <div
+          className="calendar-category-backdrop"
+          onClick={closeCategoryManager}
+        >
+          <section
+            className="calendar-category-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="calendar-category-title"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <header className="calendar-category-header">
+              <div>
+                <span className="eyebrow">FAMILY CALENDAR</span>
+                <h2 id="calendar-category-title">
+                  Event Categories
+                </h2>
+                <p>
+                  Choose the names and colours used to organise
+                  your family events.
+                </p>
+              </div>
+
+              <button
+                type="button"
+                className="calendar-category-close"
+                onClick={closeCategoryManager}
+                aria-label="Close categories"
+              >
+                ×
+              </button>
+            </header>
+
+            {categoryError && (
+              <div className="calendar-category-alert" role="alert">
+                {categoryError}
+              </div>
+            )}
+
+            {categoryMessage && (
+              <div
+                className="calendar-category-success"
+                role="status"
+              >
+                {categoryMessage}
+              </div>
+            )}
+
+            <form
+              className="calendar-category-form"
+              onSubmit={handleSaveCategory}
+            >
+              <div className="calendar-category-form-heading">
+                <h3>
+                  {editingCategory
+                    ? "Edit Category"
+                    : "Add a Category"}
+                </h3>
+
+                {editingCategory && (
+                  <button
+                    type="button"
+                    className="calendar-category-text-button"
+                    onClick={startNewCategory}
+                  >
+                    Cancel editing
+                  </button>
+                )}
+              </div>
+
+              <div className="calendar-category-form-fields">
+                <label className="calendar-category-name-field">
+                  <span>Category name</span>
+                  <input
+                    type="text"
+                    value={categoryName}
+                    onChange={(event) =>
+                      setCategoryName(event.target.value)
+                    }
+                    placeholder="e.g. Sports"
+                    maxLength={40}
+                    disabled={
+                      Boolean(
+                        editingCategory &&
+                        isBirthdayCategory(editingCategory)
+                      ) || categoriesSaving
+                    }
+                    required
+                  />
+                </label>
+
+                <label className="calendar-category-color-field">
+                  <span>Colour</span>
+                  <input
+                    type="color"
+                    value={categoryColor}
+                    onChange={(event) =>
+                      setCategoryColor(event.target.value)
+                    }
+                    aria-label="Category colour"
+                    disabled={categoriesSaving}
+                  />
+                </label>
+
+                <button
+                  type="submit"
+                  className="kitchen-add-meal-button"
+                  disabled={categoriesSaving}
+                >
+                  {categoriesSaving
+                    ? "Saving..."
+                    : editingCategory
+                      ? "Save Changes"
+                      : "Add Category"}
+                </button>
+              </div>
+
+              {editingCategory &&
+                isBirthdayCategory(editingCategory) && (
+                  <p className="calendar-category-note">
+                    The Birthdays category name is protected because
+                    the calendar uses it for automatic family
+                    birthdays and the Upcoming Birthdays list. Its
+                    colour can still be changed.
+                  </p>
+                )}
+            </form>
+
+            <div className="calendar-category-list-heading">
+              <h3>Your Categories</h3>
+              <span>{categories.length} categories</span>
+            </div>
+
+            {categoriesLoading ? (
+              <div className="kitchen-status">
+                <div className="kitchen-spinner" />
+                <p>Loading categories...</p>
+              </div>
+            ) : categories.length === 0 ? (
+              <p className="calendar-category-empty">
+                No categories have been created yet.
+              </p>
+            ) : (
+              <div className="calendar-category-list">
+                {categories.map((category) => {
+                  const birthday = isBirthdayCategory(category);
+                  const selected =
+                    editingCategory?.id === category.id;
+
+                  return (
+                    <div
+                      className={`calendar-category-row${
+                        selected ? " is-selected" : ""
+                      }`}
+                      key={category.id}
+                    >
+                      <span
+                        className="calendar-category-swatch"
+                        style={{
+                          backgroundColor: category.color_hex,
+                        }}
+                      />
+
+                      <span className="calendar-category-row-name">
+                        {category.name}
+                      </span>
+
+                      {birthday && (
+                        <span className="calendar-category-protected">
+                          Protected
+                        </span>
+                      )}
+
+                      <button
+                        type="button"
+                        className="calendar-category-row-action"
+                        onClick={() =>
+                          startEditingCategory(category)
+                        }
+                        disabled={categoriesSaving}
+                      >
+                        Edit
+                      </button>
+
+                      <button
+                        type="button"
+                        className="calendar-category-row-action is-delete"
+                        onClick={() =>
+                          handleDeleteCategory(category)
+                        }
+                        disabled={birthday || categoriesSaving}
+                        title={
+                          birthday
+                            ? "The Birthdays category cannot be deleted"
+                            : "Delete category"
+                        }
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
+            <footer className="calendar-category-footer">
+              <p>
+                Categories are shared by events in this household.
+                A category in use cannot be deleted.
+              </p>
+
+              <button
+                type="button"
+                className="kitchen-secondary-button"
+                onClick={closeCategoryManager}
+              >
+                Done
+              </button>
+            </footer>
           </section>
         </div>
       )}

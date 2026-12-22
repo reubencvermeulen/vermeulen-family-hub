@@ -1,0 +1,345 @@
+.calendar-category-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  overflow-y: auto;
+  background: rgba(28, 39, 32, 0.48);
+  backdrop-filter: blur(3px);
+}
+
+.calendar-category-dialog {
+  width: min(680px, 100%);
+  max-height: min(850px, calc(100vh - 48px));
+  padding: 26px;
+  overflow-y: auto;
+  border: 1px solid #e7ebe5;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 22px 70px rgba(25, 39, 30, 0.22);
+}
+
+.calendar-category-header,
+.calendar-category-form-heading,
+.calendar-category-list-heading,
+.calendar-category-row,
+.calendar-category-footer {
+  display: flex;
+  align-items: center;
+}
+
+.calendar-category-header {
+  justify-content: space-between;
+  gap: 20px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #edf0eb;
+}
+
+.calendar-category-header h2 {
+  margin: 5px 0 6px;
+  color: #2e4638;
+  font-family: Georgia, serif;
+  font-size: 25px;
+  font-weight: 600;
+}
+
+.calendar-category-header p,
+.calendar-category-footer p {
+  margin: 0;
+  color: #78847b;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.calendar-category-close {
+  display: grid;
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 1px solid #e7ebe5;
+  border-radius: 9px;
+  background: #fff;
+  color: #657268;
+  font-size: 23px;
+  cursor: pointer;
+}
+
+.calendar-category-close:hover {
+  background: #f2f5f1;
+  color: #355c4a;
+}
+
+.calendar-category-alert,
+.calendar-category-success {
+  padding: 10px 12px;
+  margin-top: 15px;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.calendar-category-alert {
+  border: 1px solid #efd1ca;
+  background: #fff5f2;
+  color: #9a493b;
+}
+
+.calendar-category-success {
+  border: 1px solid #d5e5d7;
+  background: #f2f8f2;
+  color: #426b4d;
+}
+
+.calendar-category-form {
+  padding: 18px 0 20px;
+  border-bottom: 1px solid #edf0eb;
+}
+
+.calendar-category-form-heading,
+.calendar-category-list-heading {
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.calendar-category-form-heading h3,
+.calendar-category-list-heading h3 {
+  margin: 0;
+  color: #34483a;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.calendar-category-text-button {
+  padding: 3px 0;
+  border: 0;
+  background: transparent;
+  color: #557963;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.calendar-category-form-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 76px auto;
+  align-items: end;
+  gap: 12px;
+}
+
+.calendar-category-name-field,
+.calendar-category-color-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  color: #617066;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.calendar-category-name-field input {
+  width: 100%;
+  min-height: 40px;
+  padding: 9px 11px;
+  border: 1px solid #dfe6df;
+  border-radius: 8px;
+  outline: none;
+  background: #fff;
+  color: #34453a;
+  font: inherit;
+  font-size: 13px;
+}
+
+.calendar-category-name-field input:focus {
+  border-color: #8eae96;
+  box-shadow: 0 0 0 3px rgba(91, 132, 102, 0.12);
+}
+
+.calendar-category-color-field input {
+  width: 76px;
+  height: 40px;
+  padding: 4px;
+  border: 1px solid #dfe6df;
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.calendar-category-form-fields .kitchen-add-meal-button {
+  min-height: 40px;
+  white-space: nowrap;
+}
+
+.calendar-category-note {
+  margin: 10px 0 0;
+  color: #7a847c;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.calendar-category-list-heading {
+  margin: 19px 0 10px;
+}
+
+.calendar-category-list-heading span {
+  color: #8a958c;
+  font-size: 11px;
+}
+
+.calendar-category-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.calendar-category-row {
+  min-height: 49px;
+  gap: 10px;
+  padding: 7px 9px;
+  border: 1px solid #edf0eb;
+  border-radius: 9px;
+  background: #fff;
+}
+
+.calendar-category-row.is-selected {
+  border-color: #b8cdbb;
+  background: #f6f9f5;
+}
+
+.calendar-category-swatch {
+  flex: 0 0 13px;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+
+.calendar-category-row-name {
+  flex: 1;
+  min-width: 0;
+  color: #405146;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.calendar-category-protected {
+  padding: 3px 7px;
+  border-radius: 20px;
+  background: #f1f3ef;
+  color: #78847a;
+  font-size: 10px;
+}
+
+.calendar-category-row-action {
+  padding: 6px 8px;
+  border: 1px solid #e3e9e2;
+  border-radius: 7px;
+  background: #fff;
+  color: #55735e;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.calendar-category-row-action:hover:not(:disabled) {
+  background: #eef4ee;
+}
+
+.calendar-category-row-action.is-delete {
+  color: #9a6258;
+}
+
+.calendar-category-row-action:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.calendar-category-empty {
+  padding: 18px;
+  border: 1px dashed #dfe6df;
+  border-radius: 9px;
+  color: #879188;
+  font-size: 13px;
+  text-align: center;
+}
+
+.calendar-category-footer {
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 17px;
+  margin-top: 17px;
+  border-top: 1px solid #edf0eb;
+}
+
+.calendar-category-footer p {
+  max-width: 420px;
+  font-size: 11px;
+}
+
+@media (max-width: 560px) {
+  .calendar-category-backdrop {
+    align-items: flex-start;
+    padding: 12px;
+  }
+
+  .calendar-category-dialog {
+    max-height: calc(100vh - 24px);
+    padding: 18px;
+    border-radius: 13px;
+  }
+
+  .calendar-category-form-fields {
+    grid-template-columns: minmax(0, 1fr) 68px;
+  }
+
+  .calendar-category-form-fields .kitchen-add-meal-button {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+
+  .calendar-category-color-field input {
+    width: 68px;
+  }
+
+  .calendar-category-row {
+    gap: 7px;
+  }
+
+  .calendar-category-row-action {
+    padding: 6px;
+  }
+
+  .calendar-category-footer {
+    align-items: flex-end;
+  }
+}
+/* Match category manager buttons to the main Kitchen button theme */
+.calendar-category-form-fields .kitchen-add-meal-button,
+.calendar-category-footer button {
+  min-height: 38px;
+  padding: 9px 16px;
+  border: 1px solid #456b50;
+  border-radius: 8px;
+  background: #456b50;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.calendar-category-form-fields .kitchen-add-meal-button:hover:not(:disabled),
+.calendar-category-footer button:hover:not(:disabled) {
+  border-color: #35563f;
+  background: #35563f;
+}
+
+.calendar-category-form-fields .kitchen-add-meal-button:disabled,
+.calendar-category-footer button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}

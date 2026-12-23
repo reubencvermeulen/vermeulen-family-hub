@@ -268,7 +268,7 @@ export default function Kitchen({
               onRateMeal={updateMealRating}
             />
           ) : (
-            <KitchenShoppingList shopping={shopping} />
+            <KitchenShoppingList shopping={shopping} measurementUnits={measurementUnits} />
           )}
         </>
       )}

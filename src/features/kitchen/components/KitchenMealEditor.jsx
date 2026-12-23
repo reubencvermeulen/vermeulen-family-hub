@@ -6,19 +6,7 @@ import {
   uploadMealImage,
   deleteHouseholdMeal,
 } from "../../../services/kitchen/kitchenService";
-
-const DEFAULT_AISLES = [
-  "Produce",
-  "Meat & Seafood",
-  "Dairy & Eggs",
-  "Bakery",
-  "Pantry",
-  "Canned Goods",
-  "Spices & Seasonings",
-  "Frozen",
-  "Beverages",
-  "Other",
-];
+import { DEFAULT_AISLES } from "../kitchenOptions";
 
 const DEFAULT_UNITS = [
   "each", "g", "kg", "ml", "L", "tsp", "tbsp",

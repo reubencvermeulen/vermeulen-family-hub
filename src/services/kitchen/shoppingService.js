@@ -114,7 +114,7 @@ export async function getShoppingData(householdId, cycle) {
 
       supabase
         .from("household_manual_shopping_history")
-        .select("id, household_id, name, normalized_name, last_used_at")
+        .select("id, household_id, name, normalized_name, unit, aisle, last_used_at")
         .eq("household_id", householdId)
         .order("last_used_at", { ascending: false })
         .limit(40),
@@ -195,7 +195,11 @@ export async function addManualShoppingItem(
 
   throwIfError(error);
 
-  await rememberManualShoppingItem(householdId, name);
+  await rememberManualShoppingItem(householdId, {
+    name,
+    unit: item.unit,
+    aisle: item.aisle,
+  });
 
   return data;
 }
@@ -233,7 +237,11 @@ export async function updateManualShoppingItem(
 
   throwIfError(error);
 
-  await rememberManualShoppingItem(householdId, name);
+  await rememberManualShoppingItem(householdId, {
+    name,
+    unit: item.unit,
+    aisle: item.aisle,
+  });
 
   return data;
 }
@@ -257,8 +265,8 @@ export async function deleteManualShoppingItem(
  * Stores a reusable manual-item suggestion.
  * The unique household/name index prevents duplicate suggestions.
  */
-export async function rememberManualShoppingItem(householdId, name) {
-  const cleanName = name.trim().replace(/\s+/g, " ");
+export async function rememberManualShoppingItem(householdId, item) {
+  const cleanName = String(item?.name ?? "").trim().replace(/\s+/g, " ");
   const normalizedName = normalizeItemName(cleanName);
 
   if (!cleanName || !normalizedName) return;
@@ -270,6 +278,8 @@ export async function rememberManualShoppingItem(householdId, name) {
         household_id: householdId,
         name: cleanName,
         normalized_name: normalizedName,
+        unit: item.unit?.trim() || null,
+        aisle: item.aisle?.trim() || null,
         last_used_at: new Date().toISOString(),
       },
       { onConflict: "household_id,normalized_name" }

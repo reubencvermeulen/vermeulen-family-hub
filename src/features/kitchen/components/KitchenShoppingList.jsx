@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { DEFAULT_AISLES, DEFAULT_MEASUREMENT_UNITS } from "../kitchenOptions";
 
 function addDays(dateKey, days) {
   if (!dateKey) return "";
@@ -67,7 +68,7 @@ function buildShoppingText(items, startDate, endDate) {
   return lines.join("\n").trim();
 }
 
-export default function KitchenShoppingList({ shopping }) {
+export default function KitchenShoppingList({ shopping, measurementUnits = DEFAULT_MEASUREMENT_UNITS }) {
   const {
     cycle,
     groupedItems,
@@ -94,7 +95,7 @@ export default function KitchenShoppingList({ shopping }) {
   const [name, setName] = useState("");
   const [quantity, setQuantity] = useState("");
   const [unit, setUnit] = useState("");
-  const [aisle, setAisle] = useState("");
+  const [aisle, setAisle] = useState("Other");
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [adding, setAdding] = useState(false);
 
@@ -128,6 +129,8 @@ export default function KitchenShoppingList({ shopping }) {
 
   function selectSuggestion(suggestion) {
     setName(suggestion.name);
+    setUnit(suggestion.unit || "");
+    setAisle(DEFAULT_AISLES.includes(suggestion.aisle) ? suggestion.aisle : "Other");
     setShowSuggestions(false);
   }
 
@@ -151,7 +154,7 @@ export default function KitchenShoppingList({ shopping }) {
       setName("");
       setQuantity("");
       setUnit("");
-      setAisle("");
+      setAisle("Other");
       setShowSuggestions(false);
       setMessage("Item added to your shopping list.");
     } catch (saveError) {
@@ -208,7 +211,7 @@ export default function KitchenShoppingList({ shopping }) {
     setEditName(item.name);
     setEditQuantity(item.quantity);
     setEditUnit(item.unit);
-    setEditAisle(item.aisle === "Other" ? "" : item.aisle);
+    setEditAisle(DEFAULT_AISLES.includes(item.aisle) ? item.aisle : "Other");
     setActionError("");
   }
 
@@ -435,6 +438,8 @@ export default function KitchenShoppingList({ shopping }) {
               value={name}
               onChange={(event) => {
                 setName(event.target.value);
+                setUnit("");
+                setAisle("Other");
                 setShowSuggestions(true);
               }}
               onFocus={() => setShowSuggestions(true)}
@@ -473,23 +478,28 @@ export default function KitchenShoppingList({ shopping }) {
           </label>
 
           <label>
-            <span>Unit</span>
+            <span>Measurement</span>
             <input
               type="text"
+              list="shopping-measurement-options"
               value={unit}
               onChange={(event) => setUnit(event.target.value)}
-              placeholder="e.g. loaves"
+              placeholder="Choose or type a measurement"
             />
           </label>
 
           <label>
             <span>Aisle</span>
-            <input
-              type="text"
-              value={aisle}
+            <select
+              value={aisle || "Other"}
               onChange={(event) => setAisle(event.target.value)}
-              placeholder="e.g. Bakery"
-            />
+            >
+              {DEFAULT_AISLES.map((option) => (
+                <option key={option} value={option}>
+                  {option}
+                </option>
+              ))}
+            </select>
           </label>
 
           <button
@@ -500,6 +510,14 @@ export default function KitchenShoppingList({ shopping }) {
             {adding ? "Adding..." : "Add item"}
           </button>
         </form>
+        <datalist id="shopping-measurement-options">
+          {[...new Set([
+            ...measurementUnits,
+            ...DEFAULT_MEASUREMENT_UNITS,
+            ...history.map((item) => item.unit).filter(Boolean),
+          ])].sort((a, b) => a.localeCompare(b))
+            .map((option) => <option key={option} value={option} />)}
+        </datalist>
       </section>
 
       {message && (
@@ -699,8 +717,9 @@ function ShoppingItemRow({
         </label>
 
         <label>
-          <span>Unit</span>
+          <span>Measurement</span>
           <input
+            list="shopping-measurement-options"
             value={editUnit}
             onChange={(event) => setEditUnit(event.target.value)}
           />
@@ -708,10 +727,14 @@ function ShoppingItemRow({
 
         <label>
           <span>Aisle</span>
-          <input
-            value={editAisle}
+          <select
+            value={editAisle || "Other"}
             onChange={(event) => setEditAisle(event.target.value)}
-          />
+          >
+            {DEFAULT_AISLES.map((option) => (
+              <option key={option} value={option}>{option}</option>
+            ))}
+          </select>
         </label>
 
         <div className="kitchen-shopping-edit-actions">

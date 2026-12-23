@@ -2056,6 +2056,7 @@
 
 .kitchen-shopping-date-form input,
 .kitchen-shopping-add-form input,
+.kitchen-shopping-add-form select,
 .kitchen-shopping-edit-form input {
   width: 100%;
   min-width: 0;
@@ -2072,6 +2073,7 @@
 
 .kitchen-shopping-date-form input:focus,
 .kitchen-shopping-add-form input:focus,
+.kitchen-shopping-add-form select:focus,
 .kitchen-shopping-edit-form input:focus {
   outline: none;
   border-color: #718d76;

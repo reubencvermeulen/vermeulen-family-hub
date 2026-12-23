@@ -5,6 +5,7 @@ import {
   getHouseholdMeals,
   updateHouseholdMealRating,
 } from "../../../services/kitchen/kitchenService";
+import { DEFAULT_MEASUREMENT_UNITS } from "../kitchenOptions";
 
 const DEFAULT_FOOD_CATEGORIES = [
   "Chicken",
@@ -15,36 +16,6 @@ const DEFAULT_FOOD_CATEGORIES = [
   "Other",
 ];
 
-const DEFAULT_MEASUREMENT_UNITS = [
-  "each",
-  "g",
-  "kg",
-  "ml",
-  "L",
-  "tsp",
-  "tbsp",
-  "cup",
-  "cups",
-  "oz",
-  "lb",
-  "package",
-  "can",
-  "bottle",
-  "bunch",
-  "clove",
-  "head",
-  "slice",
-  "stick",
-  "sprig",
-  "stalk",
-  "pinch",
-  "dash",
-  "jar",
-  "bag",
-  "box",
-  "packet",
-  "Other",
-];
 
 export default function useKitchenData(householdId) {
   const [meals, setMeals] = useState([]);

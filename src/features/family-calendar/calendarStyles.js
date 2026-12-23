@@ -148,6 +148,15 @@ export const calendarStyles = `
   box-shadow: 0 2px 10px rgba(35, 65, 45, 0.035);
 }
 
+/* The month grid sits directly on the app's existing page background. */
+.calendar-month-panel {
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
 .calendar-weekdays,
 .calendar-grid {
   display: grid;
@@ -172,6 +181,10 @@ export const calendarStyles = `
   border-radius: 9px;
   background: #fff;
   color: #344438;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
   text-align: left;
   font: inherit;
   cursor: pointer;
@@ -189,26 +202,25 @@ export const calendarStyles = `
 }
 
 .calendar-day.selected {
-  padding: 7px;
+  padding: 8px;
   border: 2px solid #548366;
-  background: #f5f9f4;
+  background: #fff;
 }
 
 .calendar-day-number {
-  display: inline-flex;
-  width: 25px;
-  height: 25px;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 5px;
-  border-radius: 50%;
+  display: block;
+  width: auto;
+  height: auto;
+  margin: 0 0 7px;
+  border-radius: 0;
   font-size: 13px;
   font-weight: 650;
+  line-height: 1.4;
 }
 
 .calendar-day.today .calendar-day-number {
-  background: #315d45;
-  color: #fff;
+  background: transparent;
+  color: #344438;
 }
 
 .calendar-event-chip {
@@ -679,6 +691,10 @@ export const calendarStyles = `
     padding: 8px;
   }
 
+  .calendar-month-panel {
+    padding: 0;
+  }
+
   .calendar-day {
     min-height: 62px;
     padding: 3px;
@@ -689,8 +705,8 @@ export const calendarStyles = `
   }
 
   .calendar-day-number {
-    width: 21px;
-    height: 21px;
+    width: auto;
+    height: auto;
     font-size: 11px;
   }
 

@@ -461,7 +461,7 @@ function FamilyCalendar({ householdId, userId }) {
         </div>
       ) : (
         <div className="calendar-layout">
-          <div className="calendar-panel">
+          <div className={`calendar-panel ${viewMode === "month" ? "calendar-month-panel" : ""}`}>
             {viewMode === "month" ? (
               <>
                 <div className="calendar-weekdays">

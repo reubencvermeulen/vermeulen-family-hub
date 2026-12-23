@@ -13,6 +13,35 @@ export async function getCalendarCategories(householdId) {
   return data || [];
 }
 
+// Ensure the protected Public Holidays category exists for this household.
+export async function ensurePublicHolidaysCategory(householdId) {
+  const rows = await getCalendarCategories(householdId);
+  const existing = rows.find(
+    (category) => category.name?.trim().toLowerCase() === "public holidays"
+  );
+  if (existing) return existing;
+
+  try {
+    return await createCalendarCategory(householdId, {
+      name: "Public Holidays",
+      color_hex: "#D8B779",
+      sort_order: (rows.reduce(
+        (highest, item) => Math.max(highest, Number(item.sort_order) || 0),
+        0
+      ) + 1),
+    });
+  } catch (error) {
+    // If two app views initialise at once, reuse the category created by the other.
+    if (error?.code !== "23505") throw error;
+    const refreshed = await getCalendarCategories(householdId);
+    const created = refreshed.find(
+      (category) => category.name?.trim().toLowerCase() === "public holidays"
+    );
+    if (!created) throw error;
+    return created;
+  }
+}
+
 // Create a category for the active household.
 export async function createCalendarCategory(householdId, category) {
   const { data, error } = await supabase

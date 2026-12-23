@@ -5,6 +5,7 @@ import {
   createCalendarCategory,
   deleteCalendarCategory,
   getCalendarCategories,
+  ensurePublicHolidaysCategory,
   updateCalendarCategory,
 } from "../../services/household/calendarService";
 import "./calendarCategorySettings.css";
@@ -15,6 +16,14 @@ function isBirthdayCategory(category) {
   return ["birthday", "birthdays"].includes(
     category.name?.trim().toLowerCase()
   );
+}
+
+function isPublicHolidaysCategory(category) {
+  return category.name?.trim().toLowerCase() === "public holidays";
+}
+
+function isProtectedCategory(category) {
+  return isBirthdayCategory(category) || isPublicHolidaysCategory(category);
 }
 
 function categoryErrorMessage(error) {
@@ -69,6 +78,7 @@ function SettingsPage({ householdId }) {
       setCategoryError("");
 
       try {
+        await ensurePublicHolidaysCategory(householdId);
         const rows = await getCalendarCategories(householdId);
 
         if (!cancelled) {
@@ -196,7 +206,7 @@ function SettingsPage({ householdId }) {
           editingCategory.id,
           householdId,
           {
-            name: isBirthdayCategory(editingCategory)
+            name: isProtectedCategory(editingCategory)
               ? editingCategory.name
               : trimmedName,
             color_hex: categoryColor,
@@ -237,7 +247,7 @@ function SettingsPage({ householdId }) {
   }
 
   async function handleDeleteCategory(category) {
-    if (isBirthdayCategory(category)) return;
+    if (isProtectedCategory(category)) return;
 
     const confirmed = window.confirm(
       `Delete the “${category.name}” category? This cannot be undone.`
@@ -534,7 +544,7 @@ function SettingsPage({ householdId }) {
                     disabled={
                       Boolean(
                         editingCategory &&
-                        isBirthdayCategory(editingCategory)
+                        isProtectedCategory(editingCategory)
                       ) || categoriesSaving
                     }
                     required
@@ -568,11 +578,10 @@ function SettingsPage({ householdId }) {
               </div>
 
               {editingCategory &&
-                isBirthdayCategory(editingCategory) && (
+                isProtectedCategory(editingCategory) && (
                   <p className="calendar-category-note">
-                    The Birthdays category name is protected because
-                    the calendar uses it for automatic family
-                    birthdays and the Upcoming Birthdays list. Its
+                    This category name is protected because the calendar
+                    uses it for automatically generated entries. Its
                     colour can still be changed.
                   </p>
                 )}
@@ -595,7 +604,7 @@ function SettingsPage({ householdId }) {
             ) : (
               <div className="calendar-category-list">
                 {categories.map((category) => {
-                  const birthday = isBirthdayCategory(category);
+                  const protectedCategory = isProtectedCategory(category);
                   const selected =
                     editingCategory?.id === category.id;
 
@@ -617,7 +626,7 @@ function SettingsPage({ householdId }) {
                         {category.name}
                       </span>
 
-                      {birthday && (
+                      {protectedCategory && (
                         <span className="calendar-category-protected">
                           Protected
                         </span>
@@ -640,10 +649,10 @@ function SettingsPage({ householdId }) {
                         onClick={() =>
                           handleDeleteCategory(category)
                         }
-                        disabled={birthday || categoriesSaving}
+                        disabled={protectedCategory || categoriesSaving}
                         title={
-                          birthday
-                            ? "The Birthdays category cannot be deleted"
+                          protectedCategory
+                            ? "This protected category cannot be deleted"
                             : "Delete category"
                         }
                       >

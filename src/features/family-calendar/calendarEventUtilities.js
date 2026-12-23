@@ -8,6 +8,7 @@ import {
   nextBirthdayForEvent,
   normalizeBirthdayName,
 } from "./calendarUtilities";
+import { buildPublicHolidays } from "./publicHolidays";
 
 const DAY_MS = 86400000;
 
@@ -170,6 +171,11 @@ export function buildVisibleEvents({
 
     resultOccurrenceKeys.add(occurrenceKey);
   }
+
+  // Public holidays are generated locally and never stored as family events.
+  result.push(
+    ...buildPublicHolidays({ calendarStart, calendarEnd, categories })
+  );
 
   // Generate profile birthdays for the visible calendar grid.
   const birthdayCategory = categories.find((category) => {

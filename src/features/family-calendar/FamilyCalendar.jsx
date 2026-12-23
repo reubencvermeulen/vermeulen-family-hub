@@ -135,7 +135,7 @@ function FamilyCalendar({ householdId, userId }) {
 }
 
   function openEditForm(event) {
-    if (event._birthday) return;
+    if (event._birthday || event._publicHoliday) return;
 
     const participantIds = participantIdsForEvent(event);
 
@@ -278,7 +278,9 @@ function FamilyCalendar({ householdId, userId }) {
           style={{
             backgroundColor: item._birthday
               ? "#E9A4B8"
-              : category?.color_hex || "#A6AAA6",
+              : item._publicHoliday
+                ? category?.color_hex || "#D8B779"
+                : category?.color_hex || "#A6AAA6",
           }}
         />
 
@@ -297,7 +299,7 @@ function FamilyCalendar({ householdId, userId }) {
           </span>
 
           <span className="calendar-event-row-meta">
-            {item._birthday ? "Birthday" : formatEventTime(item)}
+            {item._birthday ? "Birthday" : item._publicHoliday ? "Public holiday" : formatEventTime(item)}
             {category && !item._birthday ? ` · ${category.name}` : ""}
           </span>
 
@@ -315,16 +317,16 @@ function FamilyCalendar({ householdId, userId }) {
             </span>
           )}
         </span>
-        {!item._birthday && <span className="calendar-event-row-arrow" aria-hidden="true">›</span>}
+        {!item._birthday && !item._publicHoliday && <span className="calendar-event-row-arrow" aria-hidden="true">›</span>}
       </>
     );
 
-    if (item._birthday) {
+    if (item._birthday || item._publicHoliday) {
       return (
         <div
           className="calendar-event-row"
           key={item.id}
-          aria-label={`${item.title}, birthday`}
+          aria-label={`${item.title}${item._birthday ? ", birthday" : ", public holiday"}`}
           style={{ cursor: "default" }}
         >
           {content}
@@ -513,14 +515,16 @@ function FamilyCalendar({ householdId, userId }) {
 
                           const color = item._birthday
                             ? "#E9A4B8"
-                            : category?.color_hex || "#A6AAA6";
+                            : item._publicHoliday
+                              ? category?.color_hex || "#D8B779"
+                              : category?.color_hex || "#A6AAA6";
 
                           return (
                             <span
                               key={item.id}
                               className={`calendar-event-chip ${
                                 item._birthday ? "birthday" : ""
-                              }`}
+                              } ${item._publicHoliday ? "public-holiday" : ""}`}
                               style={{
                                 backgroundColor: `${color}30`,
                                 color: "#34453a",
@@ -587,7 +591,9 @@ function FamilyCalendar({ householdId, userId }) {
                               );
                               const color = item._birthday
                                 ? "#E9A4B8"
-                                : category?.color_hex || "#A6AAA6";
+                                : item._publicHoliday
+                                  ? category?.color_hex || "#D8B779"
+                                  : category?.color_hex || "#A6AAA6";
 
                               return (
                                 <span
@@ -607,7 +613,9 @@ function FamilyCalendar({ householdId, userId }) {
                                   <small>
                                     {item._birthday
                                       ? "Birthday"
-                                      : formatEventTime(item)}
+                                      : item._publicHoliday
+                                        ? "Public holiday"
+                                        : formatEventTime(item)}
                                     {category && !item._birthday
                                       ? ` · ${category.name}`
                                       : ""}

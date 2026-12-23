@@ -1,10 +1,26 @@
-
 {
   "name": "Vermeulen Family Hub",
   "short_name": "Family Hub",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
+  "theme_color": "#e5b52b",
+  "background_color": "#f7f5ed",
+  "share_target": {
+    "action": "/share-target/",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "files": [
+        {
+          "name": "files",
+          "accept": [
+            "image/*"
+          ]
+        }
+      ]
+    }
+  },
   "icons": [
     {
       "src": "/icon-192.png",

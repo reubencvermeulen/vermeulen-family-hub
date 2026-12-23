@@ -1,4 +1,3 @@
-
 import { lazy, Suspense, useState } from "react";
 
 import useAuthSession from "../features/authentication/useAuthSession";
@@ -16,6 +15,10 @@ const KitchenPage = lazy(() =>
 
 const FamilyCalendar = lazy(() =>
   import("../features/family-calendar/FamilyCalendar")
+);
+
+const SharedPhotoIntake = lazy(() =>
+  import("../features/family-calendar/SharedPhotoIntake")
 );
 
 const TasksChoresPage = lazy(() =>
@@ -43,6 +46,10 @@ function App() {
   const [requestedKitchenMealId, setRequestedKitchenMealId] =
     useState(null);
 
+  const [showSharedPhotoIntake, setShowSharedPhotoIntake] = useState(
+    () => new URLSearchParams(window.location.search).get("shared") === "photo"
+  );
+
   if (loading) {
     return (
       <div className="auth-loading">
@@ -61,6 +68,14 @@ function App() {
     // The Dashboard's navigateTo callback handles page navigation.
   }
 
+  function clearSharedPhotoRoute() {
+    const url = new URL(window.location.href);
+    url.searchParams.delete("shared");
+    url.searchParams.delete("shareError");
+    window.history.replaceState({}, "", url.toString());
+    setShowSharedPhotoIntake(false);
+  }
+
   return (
     <AppLayout
       householdInfo={householdInfo}
@@ -73,7 +88,20 @@ function App() {
             </div>
           }
         >
-          {activePage === "dashboard" ? (
+          {showSharedPhotoIntake ? (
+            <SharedPhotoIntake
+              householdId={householdInfo.household.id}
+              userId={householdInfo.user.id}
+              onClose={() => {
+                clearSharedPhotoRoute();
+                navigateTo("dashboard");
+              }}
+              onOpenCalendar={() => {
+                clearSharedPhotoRoute();
+                navigateTo("calendar");
+              }}
+            />
+          ) : activePage === "dashboard" ? (
             <Dashboard
               today={today}
               navigateTo={navigateTo}

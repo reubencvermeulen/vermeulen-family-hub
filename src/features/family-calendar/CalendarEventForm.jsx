@@ -1,4 +1,5 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { supabase } from "../../services/supabase/client";
 
 function CalendarEventForm({
   categories,
@@ -17,8 +18,32 @@ function CalendarEventForm({
 }) {
   const modalRef = useRef(null);
   const savingRef = useRef(saving);
+  const [originalImageUrl, setOriginalImageUrl] = useState("");
 
   savingRef.current = saving;
+
+  useEffect(() => {
+    let active = true;
+    setOriginalImageUrl("");
+
+    if (!originalApproval?.original_image_path) {
+      return () => { active = false; };
+    }
+
+    supabase.storage
+      .from("calendar-shares")
+      .createSignedUrl(originalApproval.original_image_path, 60 * 60)
+      .then(({ data, error: imageError }) => {
+        if (active && !imageError) {
+          setOriginalImageUrl(data?.signedUrl || "");
+        }
+        if (imageError) {
+          console.warn("Could not load the shared calendar image:", imageError);
+        }
+      });
+
+    return () => { active = false; };
+  }, [originalApproval?.original_image_path]);
 
   useEffect(() => {
     const previousFocus = document.activeElement;
@@ -150,9 +175,15 @@ function CalendarEventForm({
                 <blockquote>{originalApproval.original_content}</blockquote>
               )}
               {originalApproval.original_image_path && (
-                <p className="calendar-original-image-note">
-                  An attached image is stored with this approval.
-                </p>
+                <div className="calendar-original-image-preview">
+                  {originalImageUrl ? (
+                    <img src={originalImageUrl} alt="Original shared event image" />
+                  ) : (
+                    <p className="calendar-original-image-note">
+                      Loading the original shared image...
+                    </p>
+                  )}
+                </div>
               )}
               {!originalApproval.original_content && !originalApproval.original_subject && !originalApproval.original_sender && !originalApproval.original_image_path && (
                 <p>No original message content was attached to this approval.</p>

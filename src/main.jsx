@@ -17,3 +17,15 @@ createRoot(document.getElementById('root')).render(
     <App />
   </StrictMode>,
 )
+
+// The service worker receives photos shared from Android's system share sheet.
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker
+      .register('/sw.js', { scope: '/', updateViaCache: 'none' })
+      .then((registration) => registration.update())
+      .catch((error) => {
+        console.error('Family Hub service worker registration failed:', error)
+      })
+  })
+}

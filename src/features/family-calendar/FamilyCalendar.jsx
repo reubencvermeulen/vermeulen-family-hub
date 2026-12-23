@@ -40,6 +40,64 @@ function formatBirthdayDate(date) {
   });
 }
 
+function isMultiDayEvent(event) {
+  return Boolean(event.end_date && event.end_date > event.start_date);
+}
+
+function buildMultiDayWeekRows(events, calendarDays) {
+  return Array.from({ length: 6 }, (_, weekIndex) => {
+    const weekDays = calendarDays.slice(weekIndex * 7, weekIndex * 7 + 7);
+    const weekStart = dateKey(weekDays[0]);
+    const weekEnd = dateKey(weekDays[6]);
+
+    const segments = events
+      .filter(isMultiDayEvent)
+      .filter((event) =>
+        event.start_date <= weekEnd &&
+        (event.end_date || event.start_date) >= weekStart
+      )
+      .map((event) => {
+        const segmentStart = event.start_date < weekStart
+          ? weekStart
+          : event.start_date;
+        const segmentEnd = event.end_date > weekEnd
+          ? weekEnd
+          : event.end_date;
+        const startColumn = Math.round(
+          (parseDateKey(segmentStart) - parseDateKey(weekStart)) / 86400000
+        );
+        const span = Math.round(
+          (parseDateKey(segmentEnd) - parseDateKey(segmentStart)) / 86400000
+        ) + 1;
+
+        return {
+          event,
+          segmentStart,
+          segmentEnd,
+          startColumn,
+          span,
+          startsAtEvent: segmentStart === event.start_date,
+          endsAtEvent: segmentEnd === event.end_date,
+          startsLine: startColumn === 0 || segmentStart === event.start_date,
+          showTitle: startColumn === 0 || segmentStart === event.start_date,
+        };
+      })
+      .sort((a, b) => a.startColumn - b.startColumn || b.span - a.span);
+
+    const laneEnds = [];
+    for (const segment of segments) {
+      let lane = laneEnds.findIndex(
+        (lastColumn) => lastColumn < segment.startColumn
+      );
+      if (lane === -1) lane = laneEnds.length;
+      segment.lane = lane;
+      laneEnds[lane] = segment.startColumn + segment.span - 1;
+    }
+
+    return { segments, laneCount: laneEnds.length };
+  });
+}
+
 const VIEW_STORAGE_KEY = "vermeulenFamilyCalendarView";
 
 function getInitialView() {
@@ -107,6 +165,11 @@ function FamilyCalendar({ householdId, userId }) {
           (event.end_date || event.start_date) >= selectedDate
       ),
     [visibleEvents, selectedDate]
+  );
+
+  const multiDayWeekRows = useMemo(
+    () => buildMultiDayWeekRows(visibleEvents, calendarDays),
+    [visibleEvents, calendarDays]
   );
 
   const closeForm = useCallback(() => {
@@ -477,72 +540,127 @@ function FamilyCalendar({ householdId, userId }) {
                 </div>
 
                 <div className="calendar-grid">
-                  {calendarDays.map((day) => {
-                    const key = dateKey(day);
-                    const dayEvents = eventsByDate.get(key) || [];
-
-                    const isOutside =
-                      day.getMonth() !== visibleMonth.getMonth();
-
-                    const isToday =
-                      key === dateKey(new Date());
+                  {Array.from({ length: 6 }, (_, weekIndex) => {
+                    const weekDays = calendarDays.slice(
+                      weekIndex * 7,
+                      weekIndex * 7 + 7
+                    );
+                    const weekLayout = multiDayWeekRows[weekIndex];
 
                     return (
-                      <button
-                        type="button"
-                        key={key}
-                        className={`calendar-day ${
-                          isOutside ? "outside" : ""
-                        } ${
-                          selectedDate === key ? "selected" : ""
-                        } ${isToday ? "today" : ""}`}
-                        onClick={() => setSelectedDate(key)}
-                        onDoubleClick={() => openAddForm(key)}
-                        aria-label={`${formatLongDate(key)}${
-                          dayEvents.length
-                            ? `, ${dayEvents.length} events`
-                            : ""
-                        }`}
-                      >
-                        <span className="calendar-day-number">
-                          {day.getDate()}
-                        </span>
-
-                        {dayEvents.slice(0, 3).map((item) => {
-                          const category = categoryById.get(
-                            item.category_id
+                      <div className="calendar-week-row" key={weekIndex}>
+                        {weekDays.map((day) => {
+                          const key = dateKey(day);
+                          const dayEvents = eventsByDate.get(key) || [];
+                          const singleDayEvents = dayEvents.filter(
+                            (item) => !isMultiDayEvent(item)
                           );
-
-                          const color = item._birthday
-                            ? "#E9A4B8"
-                            : item._publicHoliday
-                              ? category?.color_hex || "#D8B779"
-                              : category?.color_hex || "#A6AAA6";
+                          const isOutside =
+                            day.getMonth() !== visibleMonth.getMonth();
+                          const isToday = key === dateKey(new Date());
 
                           return (
-                            <span
-                              key={item.id}
-                              className={`calendar-event-chip ${
-                                item._birthday ? "birthday" : ""
-                              } ${item._publicHoliday ? "public-holiday" : ""}`}
+                            <button
+                              type="button"
+                              key={key}
+                              className={`calendar-day ${
+                                isOutside ? "outside" : ""
+                              } ${
+                                selectedDate === key ? "selected" : ""
+                              } ${isToday ? "today" : ""}`}
+                              onClick={() => setSelectedDate(key)}
+                              onDoubleClick={() => openAddForm(key)}
+                              aria-label={`${formatLongDate(key)}${
+                                dayEvents.length
+                                  ? `, ${dayEvents.length} events`
+                                  : ""
+                              }`}
                               style={{
-                                backgroundColor: `${color}30`,
-                                color: "#34453a",
-                                borderLeft: `3px solid ${color}`,
+                                "--multi-day-lane-count": weekLayout.laneCount,
                               }}
-                              title={item.title}
                             >
-                              {item.is_important ? `★ ${item.title}` : item.title}
-                            </span>
+                              <span className="calendar-day-number">
+                                {day.getDate()}
+                              </span>
+                              {weekLayout.laneCount > 0 && (
+                                <span className="calendar-multiday-spacer" />
+                              )}
+
+                              {singleDayEvents.slice(0, 3).map((item) => {
+                                const category = categoryById.get(
+                                  item.category_id
+                                );
+                                const color = item._birthday
+                                  ? "#E9A4B8"
+                                  : item._publicHoliday
+                                    ? category?.color_hex || "#D8B779"
+                                    : category?.color_hex || "#A6AAA6";
+
+                                return (
+                                  <span
+                                    key={item.id}
+                                    className={`calendar-event-chip ${
+                                      item._birthday ? "birthday" : ""
+                                    } ${item._publicHoliday ? "public-holiday" : ""}`}
+                                    style={{
+                                      backgroundColor: `${color}30`,
+                                      color: "#34453a",
+                                      borderLeft: `3px solid ${color}`,
+                                    }}
+                                    title={item.title}
+                                  >
+                                    {item.is_important ? `★ ${item.title}` : item.title}
+                                  </span>
+                                );
+                              })}
+
+                              {singleDayEvents.length > 3 && (
+                                <div className="calendar-more">
+                                  +{singleDayEvents.length - 3} more
+                                </div>
+                              )}
+                            </button>
                           );
                         })}
 
-                        {dayEvents.length > 3 && (
-                          <div className="calendar-more">
-                            +{dayEvents.length - 3} more
+                        {weekLayout.segments.length > 0 && (
+                          <div className="calendar-week-event-overlay" aria-hidden="true">
+                            {weekLayout.segments.map((segment) => {
+                              const category = categoryById.get(
+                                segment.event.category_id
+                              );
+                              const color = segment.event._birthday
+                                ? "#E9A4B8"
+                                : segment.event._publicHoliday
+                                  ? category?.color_hex || "#D8B779"
+                                  : category?.color_hex || "#A6AAA6";
+
+                              return (
+                                <span
+                                  key={`${segment.event.id}-${weekIndex}`}
+                                  className={`calendar-multiday-bar ${
+                                    segment.startsAtEvent ? "starts-event" : ""
+                                  } ${segment.endsAtEvent ? "ends-event" : ""}`}
+                                  style={{
+                                    gridColumn: `${segment.startColumn + 1} / span ${segment.span}`,
+                                    "--event-lane": segment.lane,
+                                    backgroundColor: `${color}38`,
+                                    borderLeft: segment.startsAtEvent
+                                      ? `3px solid ${color}`
+                                      : "none",
+                                    color: "#34453a",
+                                  }}
+                                  title={segment.event.title}
+                                >
+                                  {segment.showTitle
+                                    ? `${segment.event.is_important ? "★ " : ""}${segment.event.title}`
+                                    : ""}
+                                </span>
+                              );
+                            })}
                           </div>
                         )}
-                      </button>
+                      </div>
                     );
                   })}
                 </div>

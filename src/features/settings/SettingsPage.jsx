@@ -7,6 +7,7 @@ import {
   getCalendarCategories,
   ensurePublicHolidaysCategory,
   updateCalendarCategory,
+  updateCalendarCategoryOrder,
 } from "../../services/household/calendarService";
 import "./calendarCategorySettings.css";
 
@@ -56,6 +57,7 @@ function SettingsPage({ householdId }) {
   const [categoryColor, setCategoryColor] = useState(
     DEFAULT_CATEGORY_COLOR
   );
+  const [draggedCategoryId, setDraggedCategoryId] = useState(null);
 
   const calendar = useKitchenCalendar(householdId);
 
@@ -241,6 +243,56 @@ function SettingsPage({ householdId }) {
       setCategoryColor(DEFAULT_CATEGORY_COLOR);
     } catch (saveError) {
       setCategoryError(categoryErrorMessage(saveError));
+    } finally {
+      setCategoriesSaving(false);
+    }
+  }
+
+  async function handleCategoryDrop(
+    targetCategoryId,
+    sourceCategoryId = draggedCategoryId
+  ) {
+    if (
+      !sourceCategoryId ||
+      sourceCategoryId === targetCategoryId ||
+      categoriesSaving
+    ) {
+      setDraggedCategoryId(null);
+      return;
+    }
+
+    const reordered = [...categories];
+    const fromIndex = reordered.findIndex(
+      (category) => category.id === sourceCategoryId
+    );
+    const toIndex = reordered.findIndex(
+      (category) => category.id === targetCategoryId
+    );
+
+    if (fromIndex < 0 || toIndex < 0) {
+      setDraggedCategoryId(null);
+      return;
+    }
+
+    const [moved] = reordered.splice(fromIndex, 1);
+    reordered.splice(toIndex, 0, moved);
+
+    setCategories(reordered);
+    setDraggedCategoryId(null);
+    setCategoriesSaving(true);
+    setCategoryError("");
+    setCategoryMessage("");
+
+    try {
+      await updateCalendarCategoryOrder(
+        householdId,
+        reordered.map((category) => category.id)
+      );
+      setCategoryMessage("Category order saved.");
+      await refreshCategories();
+    } catch (orderError) {
+      setCategoryError(categoryErrorMessage(orderError));
+      await refreshCategories();
     } finally {
       setCategoriesSaving(false);
     }
@@ -589,7 +641,7 @@ function SettingsPage({ householdId }) {
 
             <div className="calendar-category-list-heading">
               <h3>Your Categories</h3>
-              <span>{categories.length} categories</span>
+              <span>Drag categories to change their order · {categories.length} total</span>
             </div>
 
             {categoriesLoading ? (
@@ -612,9 +664,33 @@ function SettingsPage({ householdId }) {
                     <div
                       className={`calendar-category-row${
                         selected ? " is-selected" : ""
+                      }${
+                        draggedCategoryId === category.id ? " is-dragging" : ""
                       }`}
                       key={category.id}
+                      draggable={!categoriesSaving}
+                      onDragStart={(event) => {
+                        setDraggedCategoryId(category.id);
+                        event.dataTransfer.effectAllowed = "move";
+                        event.dataTransfer.setData("text/plain", category.id);
+                      }}
+                      onDragOver={(event) => event.preventDefault()}
+                      onDrop={(event) => {
+                        event.preventDefault();
+                        handleCategoryDrop(
+                          category.id,
+                          event.dataTransfer.getData("text/plain") || draggedCategoryId
+                        );
+                      }}
+                      onDragEnd={() => setDraggedCategoryId(null)}
                     >
+                      <span
+                        className="calendar-category-drag-handle"
+                        title="Drag to reorder"
+                        aria-hidden="true"
+                      >
+                        ⋮⋮
+                      </span>
                       <span
                         className="calendar-category-swatch"
                         style={{

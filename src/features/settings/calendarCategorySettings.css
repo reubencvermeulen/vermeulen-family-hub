@@ -210,6 +210,31 @@
   background: #f6f9f5;
 }
 
+.calendar-category-row[draggable="true"] {
+  cursor: grab;
+}
+
+.calendar-category-row[draggable="true"]:active {
+  cursor: grabbing;
+}
+
+.calendar-category-row.is-dragging {
+  opacity: 0.45;
+  border-style: dashed;
+}
+
+.calendar-category-drag-handle {
+  display: inline-flex;
+  flex: 0 0 18px;
+  align-items: center;
+  justify-content: center;
+  color: #9aa59b;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -3px;
+  user-select: none;
+}
+
 .calendar-category-swatch {
   flex: 0 0 13px;
   width: 13px;

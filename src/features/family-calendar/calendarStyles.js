@@ -157,11 +157,67 @@ export const calendarStyles = `
   box-shadow: none;
 }
 
-.calendar-weekdays,
-.calendar-grid {
+.calendar-weekdays {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 6px;
+  gap: var(--calendar-column-gap, 6px);
+}
+
+.calendar-grid {
+  --calendar-column-gap: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--calendar-column-gap);
+}
+
+.calendar-week-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--calendar-column-gap, 6px);
+}
+
+.calendar-week-event-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr);
+  column-gap: var(--calendar-column-gap, 6px);
+  pointer-events: none;
+}
+
+.calendar-multiday-bar {
+  position: relative;
+  grid-row: 1;
+  align-self: start;
+  min-width: 0;
+  margin-top: calc(33px + var(--event-lane) * 21px);
+  height: 18px;
+  overflow: hidden;
+  padding: 2px 5px;
+  border-radius: 0;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.calendar-multiday-bar.starts-event {
+  margin-left: 5px;
+  border-radius: 5px 0 0 5px;
+}
+
+.calendar-multiday-bar.ends-event {
+  margin-right: 5px;
+  border-radius: 0 5px 5px 0;
+}
+
+.calendar-multiday-spacer {
+  display: block;
+  flex: 0 0 auto;
+  height: calc(var(--multi-day-lane-count, 0) * 21px);
 }
 
 .calendar-weekday {
@@ -174,6 +230,7 @@ export const calendarStyles = `
 }
 
 .calendar-day {
+  width: 100%;
   min-width: 0;
   min-height: 112px;
   padding: 8px;
@@ -225,6 +282,11 @@ export const calendarStyles = `
 
 .calendar-event-chip {
   display: block;
+  align-self: stretch;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
   overflow: hidden;
   margin-top: 3px;
   padding: 3px 5px;
@@ -684,6 +746,7 @@ export const calendarStyles = `
 
   .calendar-grid,
   .calendar-weekdays {
+    --calendar-column-gap: 3px;
     gap: 3px;
   }
 
@@ -713,6 +776,14 @@ export const calendarStyles = `
   .calendar-event-chip {
     padding: 2px 3px;
     font-size: 8px;
+  }
+
+  .calendar-multiday-bar.starts-event {
+    margin-left: 3px;
+  }
+
+  .calendar-multiday-bar.ends-event {
+    margin-right: 3px;
   }
 
   .calendar-weekday {

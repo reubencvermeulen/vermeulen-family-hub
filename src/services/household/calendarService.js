@@ -66,10 +66,16 @@ export async function updateCalendarCategory(
   householdId,
   changes
 ) {
-  const safeChanges = {
-    name: changes.name.trim(),
-    color_hex: changes.color_hex,
-  };
+  const safeChanges = {};
+  if (Object.prototype.hasOwnProperty.call(changes, "name")) {
+    safeChanges.name = changes.name.trim();
+  }
+  if (Object.prototype.hasOwnProperty.call(changes, "color_hex")) {
+    safeChanges.color_hex = changes.color_hex;
+  }
+  if (Object.prototype.hasOwnProperty.call(changes, "sort_order")) {
+    safeChanges.sort_order = changes.sort_order;
+  }
 
   const { data, error } = await supabase
     .from("calendar_categories")
@@ -81,6 +87,26 @@ export async function updateCalendarCategory(
 
   if (error) throw error;
   return data;
+}
+
+
+// Save the category order chosen in Settings.
+export async function updateCalendarCategoryOrder(
+  householdId,
+  orderedCategoryIds
+) {
+  const results = await Promise.all(
+    orderedCategoryIds.map((categoryId, index) =>
+      supabase
+        .from("calendar_categories")
+        .update({ sort_order: index + 1 })
+        .eq("id", categoryId)
+        .eq("household_id", householdId)
+    )
+  );
+
+  const failed = results.find((result) => result.error);
+  if (failed?.error) throw failed.error;
 }
 
 // Delete a category. PostgreSQL's event foreign key prevents deleting

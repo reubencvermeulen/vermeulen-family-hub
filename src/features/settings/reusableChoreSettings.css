@@ -1,0 +1,121 @@
+.reusable-chores-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  overflow-y: auto;
+  background: rgba(28, 39, 32, 0.48);
+  backdrop-filter: blur(3px);
+}
+
+.reusable-chores-dialog {
+  width: min(620px, 100%);
+  max-height: min(820px, calc(100vh - 48px));
+  padding: 26px;
+  overflow-y: auto;
+  border: 1px solid #e7ebe5;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 22px 70px rgba(25, 39, 30, 0.22);
+}
+
+.reusable-chores-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #edf0eb;
+}
+
+.reusable-chores-header h2 {
+  margin: 5px 0 6px;
+  color: #2e4638;
+  font-family: Georgia, serif;
+  font-size: 25px;
+  font-weight: 600;
+}
+
+.reusable-chores-header p {
+  margin: 0;
+  color: #78847b;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.reusable-chores-form {
+  padding: 18px 0 20px;
+  border-bottom: 1px solid #edf0eb;
+}
+
+.reusable-chores-name-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: #617066;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.reusable-chores-name-field input {
+  width: 100%;
+  min-height: 40px;
+  padding: 9px 11px;
+  border: 1px solid #dfe6df;
+  border-radius: 8px;
+  outline: none;
+  background: #fff;
+  color: #34453a;
+  font: inherit;
+  font-size: 13px;
+}
+
+.reusable-chores-name-field input:focus {
+  border-color: #8eae96;
+  box-shadow: 0 0 0 3px rgba(91, 132, 102, 0.12);
+}
+
+.reusable-chores-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 12px;
+}
+
+.reusable-chores-form-actions .kitchen-add-meal-button {
+  min-height: 38px;
+  padding: 9px 16px;
+  border: 1px solid #456b50;
+  border-radius: 8px;
+  background: #456b50;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.reusable-chores-form-actions .kitchen-add-meal-button:hover:not(:disabled) {
+  border-color: #35563f;
+  background: #35563f;
+}
+
+.reusable-chores-form-actions .kitchen-add-meal-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.reusable-chores-row-name {
+  flex: 1;
+  min-width: 0;
+  color: #405146;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+@media (max-width: 560px) {
+  .reusable-chores-backdrop { align-items: flex-start; padding: 12px; }
+  .reusable-chores-dialog { max-height: calc(100vh - 24px); padding: 18px; border-radius: 13px; }
+}

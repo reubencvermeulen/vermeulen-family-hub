@@ -13,6 +13,7 @@ import {
   undoTaskCompletion,
   isTaskScheduledForDate,
 } from "../../services/household/taskService";
+import { getReusableChores } from "../../services/household/reusableChoreService";
 
 function getDateKey(date = new Date()) {
   const year = date.getFullYear();
@@ -296,6 +297,18 @@ export default function TasksChoresPage({ householdId, initialTab = "chores" }) 
   const [showForm, setShowForm] = useState(false);
   const [editingTask, setEditingTask] = useState(null);
   const [formData, setFormData] = useState(emptyTaskForm(today));
+  const [reusableChores, setReusableChores] = useState([]);
+
+  useEffect(() => {
+    if (!householdId) return;
+    let cancelled = false;
+    getReusableChores(householdId)
+      .then((rows) => { if (!cancelled) setReusableChores(rows); })
+      .catch((loadError) => {
+        console.error("Could not load reusable chores:", loadError);
+      });
+    return () => { cancelled = true; };
+  }, [householdId]);
 
   const weekStart = getWeekStart(selectedDate);
   const weekDates = Array.from({ length: 7 }, (_, index) =>
@@ -752,9 +765,17 @@ export default function TasksChoresPage({ householdId, initialTab = "chores" }) 
                       setFormData({ ...formData, title: event.target.value })
                     }
                     placeholder="e.g. Tidy bedroom"
+                    list={formData.item_type === "chore" && reusableChores.length ? "reusable-chore-options" : undefined}
                     required
                     autoFocus
                   />
+                  {formData.item_type === "chore" && reusableChores.length > 0 && (
+                    <datalist id="reusable-chore-options">
+                      {reusableChores.map((chore) => (
+                        <option key={chore.id} value={chore.name} />
+                      ))}
+                    </datalist>
+                  )}
                 </label>
 
                 <label className="tasks-form-field">

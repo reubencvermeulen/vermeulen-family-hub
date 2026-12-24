@@ -10,6 +10,13 @@ import {
   updateCalendarCategoryOrder,
 } from "../../services/household/calendarService";
 import "./calendarCategorySettings.css";
+import "./reusableChoreSettings.css";
+import {
+  createReusableChore,
+  deleteReusableChore,
+  getReusableChores,
+  updateReusableChore,
+} from "../../services/household/reusableChoreService";
 
 const DEFAULT_CATEGORY_COLOR = "#A6AAA6";
 
@@ -59,6 +66,15 @@ function SettingsPage({ householdId }) {
   );
   const [draggedCategoryId, setDraggedCategoryId] = useState(null);
 
+  const [showReusableChores, setShowReusableChores] = useState(false);
+  const [reusableChores, setReusableChores] = useState([]);
+  const [reusableChoresLoading, setReusableChoresLoading] = useState(false);
+  const [reusableChoresSaving, setReusableChoresSaving] = useState(false);
+  const [reusableChoreName, setReusableChoreName] = useState("");
+  const [editingReusableChore, setEditingReusableChore] = useState(null);
+  const [reusableChoreError, setReusableChoreError] = useState("");
+  const [reusableChoreMessage, setReusableChoreMessage] = useState("");
+
   const calendar = useKitchenCalendar(householdId);
 
   const {
@@ -103,6 +119,105 @@ function SettingsPage({ householdId }) {
       cancelled = true;
     };
   }, [showCategories, householdId]);
+
+  useEffect(() => {
+    if (!showReusableChores || !householdId) return;
+
+    let cancelled = false;
+    async function loadReusableChores() {
+      setReusableChoresLoading(true);
+      setReusableChoreError("");
+      try {
+        const rows = await getReusableChores(householdId);
+        if (!cancelled) setReusableChores(rows);
+      } catch (loadError) {
+        if (!cancelled) setReusableChoreError(loadError.message || "Could not load reusable chores.");
+      } finally {
+        if (!cancelled) setReusableChoresLoading(false);
+      }
+    }
+
+    loadReusableChores();
+    return () => { cancelled = true; };
+  }, [showReusableChores, householdId]);
+
+  function openReusableChores() {
+    setEditingReusableChore(null);
+    setReusableChoreName("");
+    setReusableChoreError("");
+    setReusableChoreMessage("");
+    setShowReusableChores(true);
+  }
+
+  async function refreshReusableChores() {
+    const rows = await getReusableChores(householdId);
+    setReusableChores(rows);
+  }
+
+  async function handleSaveReusableChore(event) {
+    event.preventDefault();
+    const name = reusableChoreName.trim();
+    if (!name) {
+      setReusableChoreError("Please enter a chore name.");
+      return;
+    }
+    if (name.length > 80) {
+      setReusableChoreError("Chore names must be 80 characters or fewer.");
+      return;
+    }
+
+    setReusableChoresSaving(true);
+    setReusableChoreError("");
+    setReusableChoreMessage("");
+    try {
+      if (editingReusableChore) {
+        await updateReusableChore(editingReusableChore.id, name);
+        setReusableChoreMessage("Reusable chore updated.");
+      } else {
+        const nextSortOrder = reusableChores.reduce(
+          (highest, item) => Math.max(highest, Number(item.sort_order) || 0), 0
+        ) + 1;
+        await createReusableChore(householdId, name, nextSortOrder);
+        setReusableChoreMessage("Reusable chore added.");
+      }
+      await refreshReusableChores();
+      setEditingReusableChore(null);
+      setReusableChoreName("");
+    } catch (saveError) {
+      setReusableChoreError(saveError?.code === "23505"
+        ? "That reusable chore already exists."
+        : saveError.message || "Could not save this reusable chore.");
+    } finally {
+      setReusableChoresSaving(false);
+    }
+  }
+
+  function startEditingReusableChore(chore) {
+    setEditingReusableChore(chore);
+    setReusableChoreName(chore.name);
+    setReusableChoreError("");
+    setReusableChoreMessage("");
+  }
+
+  async function handleDeleteReusableChore(chore) {
+    if (!window.confirm(`Delete “${chore.name}” from your reusable chores? Existing chores will not be affected.`)) return;
+    setReusableChoresSaving(true);
+    setReusableChoreError("");
+    setReusableChoreMessage("");
+    try {
+      await deleteReusableChore(chore.id);
+      await refreshReusableChores();
+      if (editingReusableChore?.id === chore.id) {
+        setEditingReusableChore(null);
+        setReusableChoreName("");
+      }
+      setReusableChoreMessage("Reusable chore deleted.");
+    } catch (deleteError) {
+      setReusableChoreError(deleteError.message || "Could not delete this reusable chore.");
+    } finally {
+      setReusableChoresSaving(false);
+    }
+  }
 
   function openWeeklyThemes() {
     setThemeDrafts({ ...weeklyThemes });
@@ -365,6 +480,22 @@ function SettingsPage({ householdId }) {
       </div>
 
       <div className="settings-section">
+        <h2>Family Tasks &amp; Chores</h2>
+        <p>
+          Manage the reusable chore names available when adding a household chore.
+          You can still enter a custom chore whenever you need one.
+        </p>
+        <button
+          className="primary-button"
+          type="button"
+          onClick={openReusableChores}
+          disabled={!householdId}
+        >
+          Manage Reusable Chores →
+        </button>
+      </div>
+
+      <div className="settings-section">
         <h2>Family Calendar</h2>
         <p>
           Manage the event categories used throughout your family
@@ -507,6 +638,81 @@ function SettingsPage({ householdId }) {
                 </div>
               </form>
             )}
+          </section>
+        </div>
+      )}
+
+      {showReusableChores && (
+        <div className="reusable-chores-backdrop" onClick={() => !reusableChoresSaving && setShowReusableChores(false)}>
+          <section
+            className="reusable-chores-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="reusable-chores-title"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <header className="reusable-chores-header">
+              <div>
+                <span className="eyebrow">FAMILY TASKS &amp; CHORES</span>
+                <h2 id="reusable-chores-title">Reusable Chores</h2>
+                <p>Keep a handy list of common chores to choose from when adding a chore.</p>
+              </div>
+              <button type="button" className="calendar-category-close" onClick={() => setShowReusableChores(false)} aria-label="Close reusable chores">×</button>
+            </header>
+
+            {reusableChoreError && <div className="calendar-category-alert" role="alert">{reusableChoreError}</div>}
+            {reusableChoreMessage && <div className="calendar-category-success" role="status">{reusableChoreMessage}</div>}
+
+            <form className="reusable-chores-form" onSubmit={handleSaveReusableChore}>
+              <div className="calendar-category-form-heading">
+                <h3>{editingReusableChore ? "Edit Reusable Chore" : "Add a Reusable Chore"}</h3>
+                {editingReusableChore && (
+                  <button type="button" className="calendar-category-text-button" onClick={() => { setEditingReusableChore(null); setReusableChoreName(""); setReusableChoreError(""); }}>Cancel editing</button>
+                )}
+              </div>
+              <label className="reusable-chores-name-field">
+                <span>Chore name</span>
+                <input
+                  type="text"
+                  value={reusableChoreName}
+                  onChange={(event) => setReusableChoreName(event.target.value)}
+                  placeholder="e.g. Make beds"
+                  maxLength={80}
+                  required
+                  disabled={reusableChoresSaving}
+                />
+              </label>
+              <div className="reusable-chores-form-actions">
+                <button type="submit" className="kitchen-add-meal-button" disabled={reusableChoresSaving}>
+                  {reusableChoresSaving ? "Saving..." : editingReusableChore ? "Save Changes" : "Add Chore"}
+                </button>
+              </div>
+            </form>
+
+            <div className="calendar-category-list-heading">
+              <h3>Available Chores</h3>
+              <span>{reusableChores.length} {reusableChores.length === 1 ? "chore" : "chores"}</span>
+            </div>
+            {reusableChoresLoading ? (
+              <div className="calendar-category-empty">Loading reusable chores...</div>
+            ) : reusableChores.length === 0 ? (
+              <div className="calendar-category-empty">No reusable chores yet. Add your first one above.</div>
+            ) : (
+              <div className="calendar-category-list">
+                {reusableChores.map((chore) => (
+                  <div className="calendar-category-row" key={chore.id}>
+                    <span className="reusable-chores-row-name">{chore.name}</span>
+                    <button type="button" className="calendar-category-row-action" onClick={() => startEditingReusableChore(chore)} disabled={reusableChoresSaving}>Edit</button>
+                    <button type="button" className="calendar-category-row-action is-delete" onClick={() => handleDeleteReusableChore(chore)} disabled={reusableChoresSaving}>Delete</button>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <footer className="calendar-category-footer">
+              <p>Removing a reusable name does not affect chores already added to your family's schedule.</p>
+              <button type="button" className="kitchen-secondary-button" onClick={() => setShowReusableChores(false)} disabled={reusableChoresSaving}>Done</button>
+            </footer>
           </section>
         </div>
       )}

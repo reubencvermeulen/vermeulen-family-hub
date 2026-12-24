@@ -96,6 +96,21 @@ function AssignedPerson({ profile }) {
   return <span className="dashboard-assignee"><FamilyAvatar profile={profile} /><span>{profile?.display_name || "Everyone"}</span></span>;
 }
 
+function AssignedPeople({ task, profiles }) {
+  const ids = task.assigned_profile_ids ?? (
+    task.assigned_to_profile_id ? [task.assigned_to_profile_id] : []
+  );
+  const assignedProfiles = profiles.filter((profile) => ids.includes(profile.id));
+  if (!assignedProfiles.length) return <AssignedPerson profile={null} />;
+  return (
+    <span className="dashboard-assignees" style={{ display: "inline-flex", flexWrap: "wrap", gap: "5px" }}>
+      {assignedProfiles.map((profile) => (
+        <AssignedPerson profile={profile} key={profile.id} />
+      ))}
+    </span>
+  );
+}
+
 function WidgetKeyboardNavigation({ navigateTo, targetTab = "chores", children, className, label }) {
   return (
     <div
@@ -177,7 +192,7 @@ export function ChoresDashboardWidget({ householdId, navigateTo }) {
         await undoTaskCompletion(task.id, date);
         setChoreCompletions((current) => current.filter((item) => !(item.task_id === task.id && item.occurrence_date === date)));
       } else {
-        const completion = await completeTaskOccurrence({ householdId, taskId: task.id, occurrenceDate: date, completedByProfileId: task.assigned_to_profile_id || null });
+        const completion = await completeTaskOccurrence({ householdId, taskId: task.id, occurrenceDate: date, completedByProfileId: (task.assigned_profile_ids ?? (task.assigned_to_profile_id ? [task.assigned_to_profile_id] : [])).length === 1 ? (task.assigned_profile_ids?.[0] ?? task.assigned_to_profile_id) : null });
         setChoreCompletions((current) => [...current.filter((item) => !(item.task_id === task.id && item.occurrence_date === date)), completion]);
       }
     } catch (err) {
@@ -201,13 +216,12 @@ export function ChoresDashboardWidget({ householdId, navigateTo }) {
             <div className="dashboard-chore-day" key={date}>
               <div className="dashboard-chore-day-heading">{getDayHeading(date, today)}</div>
               {items.map(({ task, completed }) => {
-                const assignee = profiles.find((profile) => profile.id === task.assigned_to_profile_id);
                 const key = `${task.id}-${date}`;
                 return (
                   <div className={`dashboard-chore-item ${completed ? "is-completed" : ""}`} key={key}>
                     <CompletionButton completed={completed} pending={pendingKeys.includes(key)} onClick={() => toggleChore(task, date, completed)} label={completed ? `Mark ${task.title} incomplete` : `Complete ${task.title}`} />
                     <span className="dashboard-chore-name">{task.title}</span>
-                    <AssignedPerson profile={assignee} />
+                    <AssignedPeople task={task} profiles={profiles} />
                   </div>
                 );
               })}
@@ -250,7 +264,7 @@ export function TasksDashboardWidget({ householdId, navigateTo }) {
         await undoTaskCompletion(task.id, date);
         setTaskCompletions((current) => current.filter((item) => !(item.task_id === task.id && item.occurrence_date === date)));
       } else {
-        const completion = await completeTaskOccurrence({ householdId, taskId: task.id, occurrenceDate: date, completedByProfileId: task.assigned_to_profile_id || null });
+        const completion = await completeTaskOccurrence({ householdId, taskId: task.id, occurrenceDate: date, completedByProfileId: (task.assigned_profile_ids ?? (task.assigned_to_profile_id ? [task.assigned_to_profile_id] : [])).length === 1 ? (task.assigned_profile_ids?.[0] ?? task.assigned_to_profile_id) : null });
         setTaskCompletions((current) => [...current.filter((item) => !(item.task_id === task.id && item.occurrence_date === date)), completion]);
       }
     } catch (err) {
@@ -271,7 +285,6 @@ export function TasksDashboardWidget({ householdId, navigateTo }) {
       ) : (
         <div className="dashboard-family-task-list">
           {displayedTasks.map((task) => {
-            const assignee = profiles.find((profile) => profile.id === task.assigned_to_profile_id);
             const overdue = task.due_date && task.due_date < today;
             const dueToday = task.due_date === today;
             const key = `${task.id}-${task.due_date}`;
@@ -279,7 +292,7 @@ export function TasksDashboardWidget({ householdId, navigateTo }) {
               <div className="dashboard-family-task-item" key={task.id}>
                 <CompletionButton completed={false} pending={pendingKeys.includes(key)} onClick={() => toggleTask(task, false)} label={`Complete ${task.title}`} />
                 <span className="dashboard-family-task-name">{task.title}</span>
-                <AssignedPerson profile={assignee} />
+                <AssignedPeople task={task} profiles={profiles} />
                 <span className={`dashboard-task-due ${overdue ? "overdue" : dueToday ? "due-today" : ""}`}>{overdue ? "Overdue" : dueToday ? "Today" : formatDate(task.due_date, { day: "numeric", month: "short" })}</span>
               </div>
             );

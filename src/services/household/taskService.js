@@ -18,6 +18,89 @@ export async function getHouseholdTasks(householdId) {
 
   if (error) throw error;
 
+  const tasks = data ?? [];
+  if (!tasks.length) return tasks;
+
+  const taskIds = tasks.map((task) => task.id);
+  const { data: assignments, error: assignmentError } = await supabase
+    .from("household_task_assignees")
+    .select("task_id, profile_id")
+    .eq("household_id", householdId)
+    .in("task_id", taskIds);
+
+  if (assignmentError) throw assignmentError;
+
+  const assignmentsByTask = (assignments ?? []).reduce((result, assignment) => {
+    if (!result[assignment.task_id]) result[assignment.task_id] = [];
+    result[assignment.task_id].push(assignment.profile_id);
+    return result;
+  }, {});
+
+  return tasks.map((task) => ({
+    ...task,
+    assigned_profile_ids: task.item_type === "task"
+      ? (assignmentsByTask[task.id] ?? (task.assigned_to_profile_id ? [task.assigned_to_profile_id] : []))
+      : (task.assigned_to_profile_id ? [task.assigned_to_profile_id] : []),
+  }));
+}
+
+/** Save the selected family members for one shared task. */
+export async function replaceTaskAssignees(taskId, householdId, profileIds = []) {
+  const uniqueProfileIds = [...new Set(profileIds.filter(Boolean))];
+
+  if (uniqueProfileIds.length) {
+    const { error: insertError } = await supabase
+      .from("household_task_assignees")
+      .upsert(
+        uniqueProfileIds.map((profileId) => ({
+          task_id: taskId,
+          household_id: householdId,
+          profile_id: profileId,
+        })),
+        { onConflict: "task_id,profile_id" }
+      );
+    if (insertError) throw insertError;
+  }
+
+  const { data: currentRows, error: readError } = await supabase
+    .from("household_task_assignees")
+    .select("profile_id")
+    .eq("task_id", taskId)
+    .eq("household_id", householdId);
+  if (readError) throw readError;
+
+  const staleIds = (currentRows ?? [])
+    .map((row) => row.profile_id)
+    .filter((profileId) => !uniqueProfileIds.includes(profileId));
+
+  if (staleIds.length) {
+    const { error: deleteError } = await supabase
+      .from("household_task_assignees")
+      .delete()
+      .eq("task_id", taskId)
+      .eq("household_id", householdId)
+      .in("profile_id", staleIds);
+    if (deleteError) throw deleteError;
+  }
+}
+
+/** Remove multi-person links when a task is converted to a chore. */
+export async function clearTaskAssignees(taskId, householdId) {
+  const { error } = await supabase
+    .from("household_task_assignees")
+    .delete()
+    .eq("task_id", taskId)
+    .eq("household_id", householdId);
+  if (error) throw error;
+}
+
+/** Insert several individual chore records in one database request. */
+export async function createHouseholdTasks(tasks) {
+  const { data, error } = await supabase
+    .from(TASKS_TABLE)
+    .insert(tasks)
+    .select();
+  if (error) throw error;
   return data ?? [];
 }
 

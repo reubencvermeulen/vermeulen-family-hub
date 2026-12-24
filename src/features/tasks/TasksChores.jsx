@@ -7,7 +7,10 @@ import {
   getTaskCompletionsForTasks,
   getHouseholdTasksWithCompletions,
   createHouseholdTask,
+  createHouseholdTasks,
   updateHouseholdTask,
+  replaceTaskAssignees,
+  clearTaskAssignees,
   deleteHouseholdTask,
   completeTaskOccurrence,
   undoTaskCompletion,
@@ -48,7 +51,7 @@ function emptyTaskForm(today) {
     description: "",
     item_type: "chore",
     frequency: "one_off",
-    assigned_to_profile_id: "",
+    selected_profile_ids: [],
     due_date: today,
     start_date: today,
     end_date: "",
@@ -73,9 +76,10 @@ function TaskCard({
   onDelete,
   compact = false,
 }) {
-  const assignee = profiles.find(
-    (profile) => profile.id === task.assigned_to_profile_id
+  const assignedProfileIds = task.assigned_profile_ids ?? (
+    task.assigned_to_profile_id ? [task.assigned_to_profile_id] : []
   );
+  const assignees = profiles.filter((profile) => assignedProfileIds.includes(profile.id));
 
   return (
     <article className={`task-card ${completed ? "task-card-completed" : ""}`}>
@@ -112,14 +116,18 @@ function TaskCard({
                 : "One-off"}
           </span>
 
-          {assignee && (
-            <span className="task-assignee">
-              <span>{assignee.avatar || "😊"}</span>
-              {assignee.display_name}
+          {assignees.length > 0 ? (
+            <span className="task-assignees">
+              {assignees.map((assignee) => (
+                <span className="task-assignee" key={assignee.id}>
+                  <span>{assignee.avatar || "😊"}</span>
+                  {assignee.display_name}
+                </span>
+              ))}
             </span>
+          ) : (
+            <span>Everyone / unassigned</span>
           )}
-
-          {!assignee && <span>Everyone / unassigned</span>}
 
           {!compact && task.frequency === "one_off" && (
             <span>Due {formatDate(task.due_date, {
@@ -411,6 +419,30 @@ export default function TasksChoresPage({ householdId, initialTab = "chores" }) 
     (item) => item.completion
   ).length;
 
+  function toggleAssignedProfile(profileId) {
+    setFormData((previous) => {
+      const selected = previous.selected_profile_ids ?? [];
+      const isSelected = selected.includes(profileId);
+
+      // A chore record always belongs to one person. New chores can select
+      // several people to create separate records, but editing one chore
+      // only reassigns that individual record.
+      if (previous.item_type === "chore" && editingTask) {
+        return {
+          ...previous,
+          selected_profile_ids: isSelected ? [] : [profileId],
+        };
+      }
+
+      return {
+        ...previous,
+        selected_profile_ids: isSelected
+          ? selected.filter((id) => id !== profileId)
+          : [...selected, profileId],
+      };
+    });
+  }
+
   function openAddForm() {
     setEditingTask(null);
     const formDate = activeTab === "tasks" ? today : selectedDate;
@@ -430,7 +462,9 @@ export default function TasksChoresPage({ householdId, initialTab = "chores" }) 
       description: task.description || "",
       item_type: task.item_type || "chore",
       frequency: task.frequency || "one_off",
-      assigned_to_profile_id: task.assigned_to_profile_id || "",
+      selected_profile_ids: task.assigned_profile_ids ?? (
+        task.assigned_to_profile_id ? [task.assigned_to_profile_id] : []
+      ),
       due_date: task.due_date || (activeTab === "tasks" ? today : selectedDate),
       start_date: task.start_date || selectedDate,
       end_date: task.end_date || "",
@@ -480,13 +514,17 @@ export default function TasksChoresPage({ householdId, initialTab = "chores" }) 
       return;
     }
 
+    const selectedProfileIds = [...new Set(formData.selected_profile_ids ?? [])];
     const taskData = {
       household_id: householdId,
       title: formData.title.trim(),
       description: formData.description.trim() || null,
       item_type: formData.item_type,
       frequency: formData.frequency,
-      assigned_to_profile_id: formData.assigned_to_profile_id || null,
+      // Retain the legacy single-assignee field for compatibility with older
+      // records and any remaining consumers. The task assignment table is
+      // the source of truth for shared tasks.
+      assigned_to_profile_id: selectedProfileIds[0] || null,
       due_date:
         formData.frequency === "one_off" ? formData.due_date : null,
       start_date:
@@ -503,9 +541,31 @@ export default function TasksChoresPage({ householdId, initialTab = "chores" }) 
 
       if (editingTask) {
         await updateHouseholdTask(editingTask.id, taskData);
+
+        if (formData.item_type === "task") {
+          await replaceTaskAssignees(editingTask.id, householdId, selectedProfileIds);
+        } else {
+          await clearTaskAssignees(editingTask.id, householdId);
+        }
         setNotice("Your changes have been saved.");
+      } else if (formData.item_type === "chore") {
+        // One selected family member = one independent chore record.
+        // With no selection, preserve the household-wide/unassigned option.
+        const assigneeIds = selectedProfileIds.length ? selectedProfileIds : [null];
+        await createHouseholdTasks(
+          assigneeIds.map((profileId) => ({
+            ...taskData,
+            assigned_to_profile_id: profileId,
+          }))
+        );
+        setNotice(
+          assigneeIds.length > 1
+            ? `${assigneeIds.length} individual chores have been added.`
+            : "Your new item has been added."
+        );
       } else {
-        await createHouseholdTask(taskData);
+        const createdTask = await createHouseholdTask(taskData);
+        await replaceTaskAssignees(createdTask.id, householdId, selectedProfileIds);
         setNotice("Your new item has been added.");
       }
 
@@ -530,7 +590,7 @@ export default function TasksChoresPage({ householdId, initialTab = "chores" }) 
           householdId,
           taskId: task.id,
           occurrenceDate: date,
-          completedByProfileId: task.assigned_to_profile_id || null,
+          completedByProfileId: (task.assigned_profile_ids ?? (task.assigned_to_profile_id ? [task.assigned_to_profile_id] : [])).length === 1 ? (task.assigned_profile_ids?.[0] ?? task.assigned_to_profile_id) : null,
         });
       }
 
@@ -783,7 +843,13 @@ export default function TasksChoresPage({ householdId, initialTab = "chores" }) 
                   <select
                     value={formData.item_type}
                     onChange={(event) =>
-                      setFormData({ ...formData, item_type: event.target.value })
+                      setFormData((previous) => ({
+                        ...previous,
+                        item_type: event.target.value,
+                        selected_profile_ids: event.target.value === "chore" && editingTask
+                          ? (previous.selected_profile_ids ?? []).slice(0, 1)
+                          : (previous.selected_profile_ids ?? []),
+                      }))
                     }
                   >
                     <option value="chore">Chore</option>
@@ -808,25 +874,35 @@ export default function TasksChoresPage({ householdId, initialTab = "chores" }) 
                   </select>
                 </label>
 
-                <label className="tasks-form-field full">
+                <div className="tasks-form-field full">
                   <span>Assign to</span>
-                  <select
-                    value={formData.assigned_to_profile_id}
-                    onChange={(event) =>
-                      setFormData({
-                        ...formData,
-                        assigned_to_profile_id: event.target.value,
-                      })
-                    }
-                  >
-                    <option value="">Everyone / unassigned</option>
-                    {profiles.map((profile) => (
-                      <option key={profile.id} value={profile.id}>
-                        {profile.avatar || "😊"} {profile.display_name}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                  <div className="tasks-family-participants">
+                    {profiles.map((profile) => {
+                      const selected = (formData.selected_profile_ids ?? []).includes(profile.id);
+                      return (
+                        <button
+                          type="button"
+                          key={profile.id}
+                          className={`tasks-family-person ${selected ? "selected" : ""}`}
+                          onClick={() => toggleAssignedProfile(profile.id)}
+                          aria-pressed={selected}
+                          disabled={saving}
+                        >
+                          <span className="tasks-family-person-avatar">{profile.avatar || "😊"}</span>
+                          {profile.display_name}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <small className="tasks-form-help">
+                    {editingTask && formData.item_type === "chore"
+                      ? "Choose one person to reassign this individual chore."
+                      : formData.item_type === "chore"
+                        ? "Select one or more people. A separate chore will be created for each person."
+                        : "Select everyone responsible for this task. It will remain one shared task."}
+                    {" "}Leave everyone unselected for household-wide / unassigned.
+                  </small>
+                </div>
 
                 {formData.frequency === "one_off" ? (
                   <label className="tasks-form-field full">
@@ -1010,6 +1086,13 @@ const tasksStyles = `
 .tasks-form-field input,.tasks-form-field select,.tasks-form-field textarea { width:100%; box-sizing:border-box; border:1px solid #dce4dd; border-radius:8px; padding:10px; color:#34453a; background:white; font:inherit; font-weight:400; }
 .tasks-form-field textarea { resize:vertical; }
 .tasks-form-help { margin:0; color:#7b887e; font-size:12px; line-height:1.5; }
+.tasks-family-participants { display:flex; flex-wrap:wrap; gap:8px; }
+.tasks-family-person { display:flex; align-items:center; gap:6px; padding:7px 11px; border:1px solid #dce5dc; border-radius:20px; background:#fff; color:#405849; font:inherit; font-size:12px; font-weight:500; cursor:pointer; }
+.tasks-family-person.selected { border-color:#8eaa91; background:#edf3ec; }
+.tasks-family-person:disabled { opacity:.6; cursor:default; }
+.tasks-family-person-avatar { font-size:18px; line-height:1; }
+.task-assignees { display:inline-flex; flex-wrap:wrap; gap:6px; }
+.task-assignees .task-assignee { margin:0; }
 .tasks-modal-actions { display:flex; justify-content:flex-end; gap:8px; margin-top:20px; }
 @media(max-width:1100px) { .tasks-week-grid { grid-template-columns:repeat(4,minmax(0,1fr)); } }
 @media(max-width:760px) { .tasks-page-header { align-items:flex-start; flex-direction:column; gap:12px; margin-bottom:14px; } .tasks-header-actions { width:100%; justify-content:flex-start; } .tasks-main-tabs { width:100%; } }

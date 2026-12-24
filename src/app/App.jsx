@@ -80,7 +80,7 @@ function App() {
     <AppLayout
       householdInfo={householdInfo}
       onSignOut={handleSignOut}
-      renderPage={({ activePage, navigateTo, today }) => (
+      renderPage={({ activePage, navigateTo, today, requestedTasksTab }) => (
         <Suspense
           fallback={
             <div className="auth-loading">
@@ -114,6 +114,7 @@ function App() {
           ) : activePage === "tasks" ? (
             <TasksChoresPage
               householdId={householdInfo.household.id}
+              initialTab={requestedTasksTab}
             />
           ) : activePage === "kitchen" ? (
             <KitchenPage

@@ -8,6 +8,7 @@ import Header from "./Header";
 export default function AppLayout({ householdInfo, onSignOut, renderPage }) {
   const {
     activePage,
+    requestedTasksTab,
     mobileSidebarOpen,
     setMobileSidebarOpen,
     navigateTo,
@@ -44,7 +45,7 @@ export default function AppLayout({ householdInfo, onSignOut, renderPage }) {
         />
 
         <div className="page-content">
-          {renderPage({ activePage, navigateTo, today })}
+          {renderPage({ activePage, navigateTo, today, requestedTasksTab })}
         </div>
       </main>
     </div>

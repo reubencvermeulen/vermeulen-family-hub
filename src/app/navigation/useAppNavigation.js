@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { navigation } from "./navigation";
 
@@ -23,6 +22,7 @@ function useAppNavigation(householdInfo) {
 
   const [activePage, setActivePage] = useState(readSavedPage);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const [requestedTasksTab, setRequestedTasksTab] = useState("chores");
 
   useEffect(() => {
     try {
@@ -35,8 +35,12 @@ function useAppNavigation(householdInfo) {
     }
   }, [activePage, persistenceKey]);
 
-  function navigateTo(page) {
+  function navigateTo(page, tasksTab = "chores") {
     if (!navigation.some((item) => item.id === page)) return;
+
+    if (page === "tasks") {
+      setRequestedTasksTab(tasksTab === "tasks" ? "tasks" : "chores");
+    }
 
     setActivePage(page);
     setMobileSidebarOpen(false);
@@ -44,6 +48,7 @@ function useAppNavigation(householdInfo) {
 
   return {
     activePage,
+    requestedTasksTab,
     mobileSidebarOpen,
     setMobileSidebarOpen,
     navigateTo,

@@ -278,7 +278,7 @@ export function TaskDashboardWidget({ householdId, navigateTo }) {
   );
 }
 
-export default function TasksChoresPage({ householdId }) {
+export default function TasksChoresPage({ householdId, initialTab = "chores" }) {
   const today = getDateKey();
 
   const [tasks, setTasks] = useState([]);
@@ -289,7 +289,7 @@ export default function TasksChoresPage({ householdId }) {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
-  const [activeTab, setActiveTab] = useState("chores");
+  const [activeTab, setActiveTab] = useState(initialTab);
   const [view, setView] = useState("daily");
   const [selectedDate, setSelectedDate] = useState(today);
 

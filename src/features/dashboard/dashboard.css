@@ -95,6 +95,8 @@
   background: white;
   text-align: left;
   cursor: pointer;
+  color: inherit;
+  font: inherit;
   transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
 }
 
@@ -255,6 +257,18 @@
   line-height: 1.5 !important;
 }
 
+.dashboard-completion-summary {
+  margin: 0 0 10px;
+  color: #78877c;
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.dashboard-completion-summary strong {
+  color: #456b53;
+  font-weight: 750;
+}
+
 .dashboard-chore-groups,
 .dashboard-family-task-list {
   display: flex;
@@ -298,6 +312,25 @@
   color: white;
   font-size: 10px;
   font-weight: 700;
+  padding: 0;
+  background: white;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, transform 0.15s;
+}
+
+.dashboard-task-check:hover:not(:disabled) {
+  border-color: #64866b;
+  transform: scale(1.08);
+}
+
+.dashboard-task-check:focus-visible {
+  outline: 2px solid #9bb8a0;
+  outline-offset: 2px;
+}
+
+.dashboard-task-check:disabled {
+  cursor: wait;
+  opacity: 0.65;
 }
 
 .dashboard-task-check.done {

@@ -4,7 +4,7 @@ import { supabase } from "../supabase/client";
 const IMAGE_BUCKET = "meal-images";
 const SIGNED_URL_EXPIRY = 60 * 60 * 24 * 7;
 
-function createUniqueImageId() {
+function createUniqueUuid() {
   const cryptoApi = globalThis.crypto;
 
   if (typeof cryptoApi?.randomUUID === "function") {
@@ -31,7 +31,14 @@ function createUniqueImageId() {
     ].join("-");
   }
 
-  return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(
+    /[xy]/g,
+    (character) => {
+      const random = Math.floor(Math.random() * 16);
+      const value = character === "x" ? random : (random & 0x3) | 0x8;
+      return value.toString(16);
+    }
+  );
 }
 
 function throwIfError(error, message) {
@@ -208,7 +215,7 @@ export async function uploadMealImage(file, householdId, mealId) {
   };
 
   const filePath =
-    `${householdId}/${mealId}/${createUniqueImageId()}.${extensions[file.type]}`;
+    `${householdId}/${mealId}/${createUniqueUuid()}.${extensions[file.type]}`;
 
   const { data, error } = await supabase.storage
     .from(IMAGE_BUCKET)
@@ -313,9 +320,11 @@ export async function saveHouseholdMeal({
         sort_order: index,
       };
 
-      if (isExistingUuid(ingredient.id)) {
-        row.id = ingredient.id;
-      }
+      // Preserve the ID of existing ingredients. New ingredients need an
+      // explicit UUID because meal_ingredients.id has no database default.
+      row.id = isExistingUuid(ingredient.id)
+        ? ingredient.id
+        : createUniqueUuid();
 
       return row;
     });

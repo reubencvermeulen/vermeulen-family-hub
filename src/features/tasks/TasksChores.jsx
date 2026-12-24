@@ -2,6 +2,9 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { getFamilyProfiles } from "../../services/household/familyProfileService";
 import {
+  getHouseholdTasks,
+  getTaskCompletions,
+  getTaskCompletionsForTasks,
   getHouseholdTasksWithCompletions,
   createHouseholdTask,
   updateHouseholdTask,
@@ -286,10 +289,9 @@ export default function TasksChoresPage({ householdId }) {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
+  const [activeTab, setActiveTab] = useState("chores");
   const [view, setView] = useState("daily");
   const [selectedDate, setSelectedDate] = useState(today);
-  const [filterMember, setFilterMember] = useState("all");
-  const [filterType, setFilterType] = useState("all");
 
   const [showForm, setShowForm] = useState(false);
   const [editingTask, setEditingTask] = useState(null);
@@ -309,16 +311,24 @@ export default function TasksChoresPage({ householdId }) {
       const rangeEnd = view === "weekly" ? addDays(weekStart, 6) : selectedDate;
 
       const [taskData, profileData] = await Promise.all([
-        getHouseholdTasksWithCompletions(
-          householdId,
-          rangeStart,
-          rangeEnd
-        ),
+        getHouseholdTasks(householdId),
         getFamilyProfiles(householdId),
       ]);
 
-      setTasks(taskData.tasks);
-      setCompletions(taskData.completions);
+      // One-off tasks need their completion history across all dates so that
+      // overdue, upcoming, and completed tasks can appear in one list.
+      // Chores only need completion records for the displayed date range.
+      const completionData = activeTab === "tasks"
+        ? await getTaskCompletionsForTasks(
+            householdId,
+            taskData
+              .filter((task) => task.item_type === "task" && task.frequency === "one_off")
+              .map((task) => task.id)
+          )
+        : await getTaskCompletions(householdId, rangeStart, rangeEnd);
+
+      setTasks(taskData);
+      setCompletions(completionData);
       setProfiles(profileData);
     } catch (err) {
       setError(err.message || "Unable to load tasks and chores.");
@@ -332,7 +342,7 @@ export default function TasksChoresPage({ householdId }) {
     // loadData is intentionally called when the household or displayed
     // date/view changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [householdId, selectedDate, view]);
+  }, [householdId, selectedDate, view, activeTab]);
 
   function completionFor(taskId, date) {
     return completions.find(
@@ -343,23 +353,35 @@ export default function TasksChoresPage({ householdId }) {
   }
 
   const scheduledItems = useMemo(() => {
+    // Tasks are one-off items, not date-filtered occurrences. Keep every task
+    // visible and sort unfinished items before completed ones.
+    if (activeTab === "tasks") {
+      return tasks
+        .filter(
+          (task) => task.item_type === "task" && task.frequency === "one_off"
+        )
+        .map((task) => ({
+          task,
+          date: task.due_date,
+          completion: task.due_date
+            ? completionFor(task.id, task.due_date)
+            : null,
+        }))
+        .sort((a, b) => {
+          const completionOrder = Number(Boolean(a.completion)) - Number(Boolean(b.completion));
+          if (completionOrder !== 0) return completionOrder;
+
+          const dateOrder = (a.date || "9999-12-31").localeCompare(b.date || "9999-12-31");
+          return dateOrder || a.task.title.localeCompare(b.task.title);
+        });
+    }
+
     const dates = view === "weekly" ? weekDates : [selectedDate];
     const results = [];
 
     for (const date of dates) {
       for (const task of tasks) {
-        if (!isTaskScheduledForDate(task, date)) continue;
-
-        if (
-          filterMember !== "all" &&
-          task.assigned_to_profile_id !== filterMember
-        ) {
-          continue;
-        }
-
-        if (filterType !== "all" && task.item_type !== filterType) {
-          continue;
-        }
+        if (task.item_type !== "chore" || !isTaskScheduledForDate(task, date)) continue;
 
         results.push({
           task,
@@ -370,15 +392,7 @@ export default function TasksChoresPage({ householdId }) {
     }
 
     return results;
-  }, [
-    tasks,
-    completions,
-    selectedDate,
-    view,
-    weekStart,
-    filterMember,
-    filterType,
-  ]);
+  }, [tasks, completions, selectedDate, view, weekStart, activeTab]);
 
   const completedCount = scheduledItems.filter(
     (item) => item.completion
@@ -386,7 +400,11 @@ export default function TasksChoresPage({ householdId }) {
 
   function openAddForm() {
     setEditingTask(null);
-    setFormData(emptyTaskForm(selectedDate));
+    const formDate = activeTab === "tasks" ? today : selectedDate;
+    setFormData({
+      ...emptyTaskForm(formDate),
+      item_type: activeTab === "tasks" ? "task" : "chore",
+    });
     setError("");
     setNotice("");
     setShowForm(true);
@@ -400,7 +418,7 @@ export default function TasksChoresPage({ householdId }) {
       item_type: task.item_type || "chore",
       frequency: task.frequency || "one_off",
       assigned_to_profile_id: task.assigned_to_profile_id || "",
-      due_date: task.due_date || selectedDate,
+      due_date: task.due_date || (activeTab === "tasks" ? today : selectedDate),
       start_date: task.start_date || selectedDate,
       end_date: task.end_date || "",
     });
@@ -528,7 +546,8 @@ export default function TasksChoresPage({ householdId }) {
   }
 
   function changeDate(amount) {
-    setSelectedDate((current) => addDays(current, amount));
+    const dayStep = view === "weekly" ? 7 : 1;
+    setSelectedDate((current) => addDays(current, amount * dayStep));
   }
 
   function goToToday() {
@@ -550,85 +569,84 @@ export default function TasksChoresPage({ householdId }) {
       <style>{tasksStyles}</style>
 
       <div className="tasks-page-header">
-        <div>
-          <div className="eyebrow">YOUR HOUSEHOLD</div>
-          <h1>Tasks & Chores</h1>
+        <div className="tasks-page-heading">
+          <h1>Tasks &amp; Chores</h1>
           <p>Small responsibilities, shared together.</p>
         </div>
 
-        <button className="tasks-primary-button" onClick={openAddForm}>
-          + Add Task or Chore
-        </button>
-      </div>
-
-      <div className="tasks-toolbar">
-        <div className="tasks-view-switch">
-          <button
-            className={view === "daily" ? "active" : ""}
-            onClick={() => setView("daily")}
-          >
-            Daily
-          </button>
-          <button
-            className={view === "weekly" ? "active" : ""}
-            onClick={() => setView("weekly")}
-          >
-            Weekly
-          </button>
-        </div>
-
-        <div className="tasks-date-controls">
-          <button onClick={() => changeDate(-1)} aria-label="Previous date">
-            ‹
-          </button>
-          <button onClick={goToToday}>Today</button>
-          <button onClick={() => changeDate(1)} aria-label="Next date">
-            ›
-          </button>
-          <strong>
-            {view === "daily"
-              ? getDateHeading(selectedDate)
-              : `${formatDate(weekStart, {
-                  day: "numeric",
-                  month: "short",
-                })} – ${formatDate(addDays(weekStart, 6), {
-                  day: "numeric",
-                  month: "short",
-                  year: "numeric",
-                })}`}
-          </strong>
+        <div className="tasks-header-actions">
+          <nav className="tasks-main-tabs" aria-label="Tasks and chores sections">
+            <button
+              type="button"
+              className={activeTab === "tasks" ? "active" : ""}
+              onClick={() => setActiveTab("tasks")}
+            >
+              Tasks
+            </button>
+            <button
+              type="button"
+              className={activeTab === "chores" ? "active" : ""}
+              onClick={() => setActiveTab("chores")}
+            >
+              Chores
+            </button>
+          </nav>
         </div>
       </div>
 
-      <div className="tasks-filters">
-        <label>
-          <span>Family member</span>
-          <select
-            value={filterMember}
-            onChange={(event) => setFilterMember(event.target.value)}
-          >
-            <option value="all">Everyone</option>
-            <option value="">Unassigned</option>
-            {profiles.map((profile) => (
-              <option key={profile.id} value={profile.id}>
-                {profile.display_name}
-              </option>
-            ))}
-          </select>
-        </label>
+      <div className={`tasks-toolbar ${activeTab === "tasks" ? "tasks-toolbar-tasks" : ""}`}>
+        {activeTab === "chores" ? (
+          <>
+            <div className="tasks-view-switch">
+              <button
+                type="button"
+                className={view === "daily" ? "active" : ""}
+                onClick={() => setView("daily")}
+              >
+                Daily
+              </button>
+              <button
+                type="button"
+                className={view === "weekly" ? "active" : ""}
+                onClick={() => setView("weekly")}
+              >
+                Weekly
+              </button>
+            </div>
 
-        <label>
-          <span>Show</span>
-          <select
-            value={filterType}
-            onChange={(event) => setFilterType(event.target.value)}
-          >
-            <option value="all">Tasks & chores</option>
-            <option value="chore">Chores only</option>
-            <option value="task">Tasks only</option>
-          </select>
-        </label>
+            <div className="tasks-date-controls">
+              <button type="button" onClick={() => changeDate(-1)} aria-label={view === "weekly" ? "Previous week" : "Previous date"}>
+                ‹
+              </button>
+              <button type="button" onClick={goToToday}>Today</button>
+              <button type="button" onClick={() => changeDate(1)} aria-label={view === "weekly" ? "Next week" : "Next date"}>
+                ›
+              </button>
+              <strong>
+                {view === "daily"
+                  ? getDateHeading(selectedDate)
+                  : `${formatDate(weekStart, {
+                      day: "numeric",
+                      month: "short",
+                    })} – ${formatDate(addDays(weekStart, 6), {
+                      day: "numeric",
+                      month: "short",
+                      year: "numeric",
+                    })}`}
+              </strong>
+              <button type="button" className="tasks-primary-button" onClick={openAddForm}>
+                + Add Chore
+              </button>
+            </div>
+          </>
+        ) : (
+          <button type="button" className="tasks-primary-button" onClick={openAddForm}>
+            + Add Task
+          </button>
+        )}
+      </div>
 
+      <div className="tasks-progress-row">
         <div className="tasks-progress">
           <strong>{completedCount} / {scheduledItems.length}</strong>
           <span>completed</span>
@@ -643,19 +661,21 @@ export default function TasksChoresPage({ householdId }) {
       ) : scheduledItems.length === 0 ? (
         <div className="tasks-empty-state">
           <div className="tasks-empty-icon">✓</div>
-          <h2>Nothing scheduled here</h2>
+          <h2>{activeTab === "tasks" ? "No tasks yet" : "Nothing scheduled here"}</h2>
           <p>
-            Add a task or chore, or choose another date to see what's coming up.
+            {activeTab === "tasks"
+              ? "Add a task to start building your family's to-do list."
+              : "Add a chore, or choose another date to see what's coming up."}
           </p>
           <button className="tasks-primary-button" onClick={openAddForm}>
-            + Add Task or Chore
+            + Add {activeTab === "tasks" ? "Task" : "Chore"}
           </button>
         </div>
-      ) : view === "daily" ? (
+      ) : activeTab === "tasks" || view === "daily" ? (
         <div className="tasks-list">
           {scheduledItems.map(({ task, date, completion }) => (
             <TaskCard
-              key={`${task.id}-${date}`}
+              key={`${task.id}-${date || "no-date"}`}
               task={task}
               date={date}
               profiles={profiles}
@@ -893,24 +913,30 @@ export default function TasksChoresPage({ householdId }) {
 
 const tasksStyles = `
 .tasks-page { color:#34453a; }
-.tasks-page-header { display:flex; justify-content:space-between; align-items:flex-end; gap:16px; flex-wrap:wrap; margin-bottom:24px; }
-.tasks-page-header h1 { margin:5px 0 7px; font-family:Georgia,serif; font-size:clamp(30px,4vw,40px); font-weight:500; }
-.tasks-page-header p { margin:0; color:#77847b; }
+.tasks-page-header { display:flex; justify-content:space-between; align-items:center; gap:20px; margin-bottom:16px; }
+.tasks-page-heading { min-width:0; }
+.tasks-page-header h1 { margin:0; color:#2d4035; font-family:Georgia,serif; font-size:clamp(25px,3vw,32px); font-weight:700; letter-spacing:-0.8px; }
+.tasks-page-header p { margin:3px 0 0; color:#7d8980; font-size:14px; }
+.tasks-header-actions { display:flex; align-items:center; justify-content:flex-end; min-width:0; }
+.tasks-main-tabs { display:flex; align-items:center; gap:8px; margin:0; padding-bottom:10px; border-bottom:1px solid #e7e9e4; }
+.tasks-main-tabs button { border:0; background:transparent; color:#68736a; padding:11px 18px; border-radius:9px; font:inherit; font-weight:600; cursor:pointer; }
+.tasks-main-tabs button.active { color:#315d45; background:#eaf1eb; }
 .tasks-primary-button { border:1px solid #355c4a; border-radius:9px; background:#355c4a; color:white; padding:11px 16px; font:inherit; cursor:pointer; }
 .tasks-primary-button:hover { background:#294a3b; }
 .tasks-primary-button:disabled { opacity:.6; cursor:wait; }
 .tasks-secondary-button { border:1px solid #dce4dd; border-radius:9px; background:white; color:#405849; padding:10px 15px; font:inherit; cursor:pointer; }
 .tasks-toolbar { display:flex; align-items:center; justify-content:space-between; gap:15px; flex-wrap:wrap; margin-bottom:18px; }
+.tasks-toolbar-tasks { justify-content:flex-end; }
 .tasks-view-switch { display:flex; gap:4px; background:#eaf0eb; padding:4px; border-radius:10px; }
 .tasks-view-switch button { border:0; background:transparent; color:#607166; padding:8px 16px; border-radius:7px; cursor:pointer; font:inherit; }
 .tasks-view-switch button.active { background:white; color:#355c4a; box-shadow:0 1px 4px rgba(0,0,0,.08); font-weight:700; }
 .tasks-date-controls { display:flex; align-items:center; gap:7px; flex-wrap:wrap; }
 .tasks-date-controls button { border:1px solid #dce4dd; background:white; color:#405849; border-radius:8px; padding:8px 12px; cursor:pointer; font:inherit; }
-.tasks-date-controls strong { margin-left:7px; }
-.tasks-filters { display:flex; align-items:flex-end; gap:14px; flex-wrap:wrap; background:white; border:1px solid #e5ebe6; border-radius:12px; padding:13px 15px; margin-bottom:18px; }
-.tasks-filters label { display:flex; flex-direction:column; gap:5px; color:#758278; font-size:12px; }
-.tasks-filters select { min-width:155px; border:1px solid #dce4dd; border-radius:7px; padding:8px 10px; background:white; color:#34453a; font:inherit; font-size:13px; }
-.tasks-progress { margin-left:auto; display:flex; align-items:baseline; gap:6px; color:#78857b; font-size:12px; }
+.tasks-date-controls strong { margin:0 7px; }
+.tasks-date-controls .tasks-primary-button { border:1px solid #355c4a; background:#355c4a; color:#fff; padding:10px 15px; margin-left:5px; }
+.tasks-date-controls .tasks-primary-button:hover { background:#294a3b; }
+.tasks-progress-row { display:flex; justify-content:flex-end; margin:-4px 0 14px; }
+.tasks-progress { display:flex; align-items:baseline; gap:6px; color:#78857b; font-size:12px; }
 .tasks-progress strong { color:#355c4a; font-size:18px; }
 .tasks-message { padding:11px 13px; border-radius:8px; margin:12px 0; font-size:13px; }
 .tasks-message.error { color:#a33d3d; background:#fff2f1; }
@@ -965,6 +991,8 @@ const tasksStyles = `
 .tasks-form-help { margin:0; color:#7b887e; font-size:12px; line-height:1.5; }
 .tasks-modal-actions { display:flex; justify-content:flex-end; gap:8px; margin-top:20px; }
 @media(max-width:1100px) { .tasks-week-grid { grid-template-columns:repeat(4,minmax(0,1fr)); } }
-@media(max-width:700px) { .tasks-page-header { align-items:stretch; } .tasks-page-header .tasks-primary-button { width:100%; } .tasks-toolbar { align-items:flex-start; flex-direction:column; } .tasks-date-controls { width:100%; } .tasks-date-controls strong { flex:1; } .tasks-progress { margin-left:0; } .tasks-week-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .task-card { align-items:flex-start; flex-wrap:wrap; } .task-card-actions { margin-left:auto; } }
-@media(max-width:430px) { .tasks-week-grid { grid-template-columns:1fr; } .tasks-filters { align-items:stretch; } .tasks-filters label { flex:1; min-width:130px; } .tasks-filters select { min-width:0; width:100%; } .tasks-form-grid { grid-template-columns:1fr; } .tasks-form-field.full,.tasks-form-help.full { grid-column:auto; } .tasks-modal { padding:17px; } }
+@media(max-width:760px) { .tasks-page-header { align-items:flex-start; flex-direction:column; gap:12px; margin-bottom:14px; } .tasks-header-actions { width:100%; justify-content:flex-start; } .tasks-main-tabs { width:100%; } }
+@media(max-width:700px) { .tasks-toolbar { align-items:flex-start; flex-direction:column; } .tasks-date-controls { width:100%; } .tasks-date-controls strong { flex:1; } .tasks-date-controls .tasks-primary-button { margin-left:auto; } .tasks-week-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .task-card { align-items:flex-start; flex-wrap:wrap; } .task-card-actions { margin-left:auto; } }
+@media(max-width:650px) { .tasks-main-tabs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:3px; } .tasks-main-tabs button { min-width:0; padding:10px 5px; font-size:12px; } }
+@media(max-width:430px) { .tasks-week-grid { grid-template-columns:1fr; } .tasks-form-grid { grid-template-columns:1fr; } .tasks-form-field.full,.tasks-form-help.full { grid-column:auto; } .tasks-modal { padding:17px; } }
 `;

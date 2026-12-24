@@ -7,6 +7,7 @@ import {
 import "./dashboard.css";
 import UpcomingEventsWidget from "./UpcomingEventsWidget";
 import FamilyKitchenWidget from "./FamilyKitchenWidget";
+import ImportantEventCountdown from "./ImportantEventCountdown";
 
 function Dashboard({
   today,
@@ -26,20 +27,20 @@ function Dashboard({
           </p>
         </div>
 
-        <div className="date-card">
-          <span>TODAY</span>
-          <strong>{today}</strong>
+        <div className="welcome-date-column">
+          <div className="date-card">
+            <span>TODAY</span>
+            <strong>{today}</strong>
+          </div>
+
+          <ImportantEventCountdown
+            householdId={householdId}
+            navigateTo={navigateTo}
+          />
         </div>
       </section>
 
       <section className="dashboard-section">
-        <div className="section-heading">
-          <div>
-            <h2>Our Family Today</h2>
-            <p>A quick look at what's happening in your family.</p>
-          </div>
-        </div>
-
         <div className="widget-grid">
           <ChoresDashboardWidget
             householdId={householdId}

@@ -5,17 +5,17 @@
 
 .welcome-section {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   gap: 30px;
-  margin-bottom: 48px;
+  margin-bottom: 18px;
 }
 
 .welcome-section h1 {
-  margin: 13px 0 12px;
+  margin: 6px 0 8px;
   color: #2d4235;
   font-family: Georgia, serif;
-  font-size: clamp(30px, 3.5vw, 43px);
+  font-size: clamp(25px, 3vw, 32px);
   font-weight: 500;
   letter-spacing: -1.2px;
 }
@@ -28,11 +28,20 @@
   line-height: 1.8;
 }
 
+.welcome-date-column {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 0 0 270px;
+  width: 270px;
+}
+
 .date-card {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  min-width: 205px;
+  width: 100%;
+  min-width: 0;
   padding: 17px 20px;
   border: 1px solid #e7ece6;
   border-radius: 12px;
@@ -52,8 +61,80 @@
   font-weight: 600;
 }
 
+.important-countdown-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 5px;
+  width: 100%;
+  min-height: 0;
+  padding: 14px 20px 15px;
+  border: 1px solid #e7ece6;
+  border-radius: 12px;
+  background: white;
+  color: inherit;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.important-countdown-card:hover {
+  border-color: #c9d8cc;
+  box-shadow: 0 5px 18px rgba(43, 68, 49, 0.06);
+}
+
+.important-countdown-card:focus-visible {
+  outline: 3px solid #9bb8a0;
+  outline-offset: 3px;
+}
+
+.important-countdown-eyebrow {
+  color: #8b998e;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.1px;
+}
+
+.important-countdown-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+}
+
+.important-countdown-title {
+  min-width: 0;
+  color: #405748;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+.important-countdown-value {
+  flex: 0 0 auto;
+  color: #456b53;
+  font-family: Georgia, serif;
+  font-size: 19px;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.important-countdown-date,
+.important-countdown-message {
+  color: #78847b;
+  font-size: 10px;
+  line-height: 1.3;
+}
+
+.important-countdown-message {
+  color: #405748;
+  font-weight: 600;
+}
+
 .dashboard-section {
-  margin-bottom: 35px;
+  margin-bottom: 24px;
 }
 
 .section-heading {
@@ -210,20 +291,21 @@
   .welcome-section {
     flex-direction: column;
     align-items: stretch;
-    gap: 20px;
-    margin-bottom: 38px;
+    gap: 16px;
+    margin-bottom: 18px;
   }
 
   .welcome-section h1 {
-    font-size: 32px;
+    font-size: 29px;
   }
 
   .welcome-description {
     font-size: 13px;
   }
 
-  .date-card {
-    min-width: 0;
+  .welcome-date-column {
+    flex: 0 0 auto;
+    width: 100%;
   }
 
   .widget-grid {

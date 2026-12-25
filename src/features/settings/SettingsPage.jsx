@@ -459,7 +459,7 @@ function SettingsPage({ householdId }) {
     <section className="placeholder-page">
       <div className="placeholder-icon">⚙</div>
       <div className="eyebrow">FAMILY HUB</div>
-      <h1>Settings</h1>
+      <h1 className="hub-page-title">Settings</h1>
       <p>
         Manage your household information and family preferences.
       </p>

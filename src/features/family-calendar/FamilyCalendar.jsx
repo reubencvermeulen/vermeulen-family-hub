@@ -416,8 +416,7 @@ function FamilyCalendar({ householdId, userId }) {
 
       <div className="calendar-page-header">
         <div>
-          <div className="eyebrow">YOUR HOUSEHOLD</div>
-          <h1>Family Calendar</h1>
+          <h1 className="hub-page-title">Family Calendar</h1>
           <p>
             One shared calendar for everything happening in your family.
           </p>

@@ -176,7 +176,7 @@ export default function Kitchen({
     <div className="kitchen-page">
       <div className="kitchen-page-header">
         <div className="kitchen-page-heading">
-          <h1>Family Kitchen</h1>
+          <h1 className="hub-page-title">Family Kitchen</h1>
           <p>
             Plan your family's meals and manage your recipes.
           </p>

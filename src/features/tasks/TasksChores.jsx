@@ -643,7 +643,7 @@ export default function TasksChoresPage({ householdId, initialTab = "chores" }) 
 
       <div className="tasks-page-header">
         <div className="tasks-page-heading">
-          <h1>Tasks &amp; Chores</h1>
+          <h1 className="hub-page-title">Tasks &amp; Chores</h1>
           <p>Small responsibilities, shared together.</p>
         </div>
 

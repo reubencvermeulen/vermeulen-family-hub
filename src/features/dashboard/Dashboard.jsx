@@ -19,8 +19,7 @@ function Dashboard({
     <>
       <section className="welcome-section">
         <div>
-          <div className="eyebrow">YOUR FAMILY, ONE PLACE</div>
-          <h1>Welcome to the Family Hub</h1>
+          <h1 className="hub-page-title">Welcome to the Family Hub</h1>
           <p className="welcome-description">
             A central place to organise family life, stay connected
             and make everyday routines a little easier.

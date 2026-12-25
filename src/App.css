@@ -482,3 +482,24 @@
     padding: 32px 19px 25px;
   }
 }
+
+
+/* ========================================
+   SHARED PAGE TITLE TYPOGRAPHY
+   Family Calendar is the visual reference.
+======================================== */
+
+.page-content h1.hub-page-title {
+  margin: 4px 0 5px;
+  color: #34453a;
+  font-family: Georgia, serif;
+  font-size: 30px;
+  font-weight: 500;
+  letter-spacing: -0.5px;
+}
+
+@media (max-width: 650px) {
+  .page-content h1.hub-page-title {
+    font-size: 27px;
+  }
+}

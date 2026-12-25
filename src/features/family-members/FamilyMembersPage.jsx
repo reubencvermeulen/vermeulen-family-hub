@@ -144,7 +144,7 @@ function FamilyMembersPage({ householdId, onBack }) {
       <div className="family-members-heading">
         <div>
           <div className="eyebrow">HOUSEHOLD</div>
-          <h1>Family Members</h1>
+          <h1 className="hub-page-title">Family Members</h1>
           <p>Manage your children's names, birthdays and avatars.</p>
         </div>
 

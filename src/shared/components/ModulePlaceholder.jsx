@@ -5,7 +5,7 @@ function ModulePlaceholder({ page, navigateTo }) {
     <section className="placeholder-page">
       <div className="placeholder-icon">{page?.icon}</div>
       <div className="eyebrow">FAMILY HUB MODULE</div>
-      <h1>{page?.label}</h1>
+      <h1 className="hub-page-title">{page?.label}</h1>
       <p>
         This part of the Family Hub is not built yet.
         We'll develop it as part of our project roadmap.

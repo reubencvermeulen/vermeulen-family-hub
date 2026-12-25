@@ -14,7 +14,7 @@ export default function AppLayout({ householdInfo, onSignOut, renderPage }) {
     navigateTo,
   } = useAppNavigation(householdInfo);
 
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(true);
 
   const today = new Date().toLocaleDateString("en-CA", {
     weekday: "long",

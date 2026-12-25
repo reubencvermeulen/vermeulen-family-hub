@@ -982,6 +982,15 @@
   border-bottom: 1px solid #e7ebe5;
 }
 
+.kitchen-editor-header-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
 .kitchen-editor-header h2 {
   margin: 5px 0 8px;
   color: #34453a;
@@ -1290,6 +1299,11 @@
   .kitchen-editor-header {
     flex-direction: column;
     gap: 14px;
+  }
+
+  .kitchen-editor-header-actions {
+    width: 100%;
+    justify-content: flex-start;
   }
 
   .kitchen-editor-header h2 {

@@ -823,17 +823,31 @@ export default function KitchenMealEditor({
           </p>
         </div>
 
-        <button
-          type="button"
-          className="kitchen-secondary-button"
-          onClick={handleCancel}
-          disabled={saving}
-        >
-          Cancel
-        </button>
+        <div className="kitchen-editor-header-actions">
+          <button
+            type="button"
+            className="kitchen-secondary-button"
+            onClick={handleCancel}
+            disabled={saving || deleting}
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            form="kitchen-meal-editor-form"
+            className="kitchen-primary-button"
+            disabled={saving || deleting}
+          >
+            {saving
+              ? "Saving..."
+              : isEditing
+                ? "Save Changes"
+                : "Save Meal"}
+          </button>
+        </div>
       </div>
 
-      <form onSubmit={handleSave}>
+      <form id="kitchen-meal-editor-form" onSubmit={handleSave}>
         {error && (
           <div className="kitchen-editor-error" role="alert">
             {error}

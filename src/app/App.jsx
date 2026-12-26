@@ -17,6 +17,10 @@ const FamilyCalendar = lazy(() =>
   import("../features/family-calendar/FamilyCalendar")
 );
 
+const FamilyTreePage = lazy(() =>
+  import("../features/family-tree/FamilyTreePage")
+);
+
 const SharedPhotoIntake = lazy(() =>
   import("../features/family-calendar/SharedPhotoIntake")
 );
@@ -129,6 +133,8 @@ function App() {
               householdId={householdInfo.household.id}
               userId={householdInfo.user.id}
             />
+          ) : activePage === "family-tree" ? (
+            <FamilyTreePage householdId={householdInfo.household.id} />
           ) : activePage === "settings" ? (
             <SettingsPage
               householdId={householdInfo.household.id}

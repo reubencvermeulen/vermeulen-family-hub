@@ -1,0 +1,384 @@
+.family-tree-page {
+  width: 100%;
+  min-width: 0;
+  color: #34453a;
+}
+
+.family-tree-page-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.family-tree-page-header p {
+  margin: 0;
+  color: #77847b;
+  font-size: 13px;
+}
+
+.family-tree-intro-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 13px 16px;
+  margin-bottom: 14px;
+  border: 1px solid #e8ebe5;
+  border-radius: 12px;
+  background: #f7f8f5;
+}
+
+.family-tree-intro-row > div:first-child {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.family-tree-intro-row strong {
+  color: #405447;
+  font-size: 14px;
+}
+
+.family-tree-intro-row span {
+  color: #849087;
+  font-size: 12px;
+}
+
+.family-tree-mode-label {
+  padding: 6px 12px;
+  border-radius: 20px;
+  background: #e9f0e9;
+  color: #42634c;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.family-tree-zoom-control {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #718076;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.family-tree-zoom-control input {
+  width: 116px;
+  accent-color: #64836b;
+  cursor: pointer;
+}
+
+.family-tree-zoom-control output {
+  min-width: 38px;
+  color: #405447;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.family-tree-center-button {
+  padding: 7px 11px;
+  border: 1px solid #dfe6dc;
+  border-radius: 9px;
+  background: #fff;
+  color: #49634f;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.family-tree-center-button:hover {
+  background: #f1f5ef;
+}
+
+/* The viewport clips the tree; the tree itself is moved by pointer dragging. */
+.family-tree-viewport {
+  position: relative;
+  width: 100%;
+  height: 390px;
+  overflow: hidden;
+  border-radius: 14px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.family-tree-viewport:active {
+  cursor: grabbing;
+}
+
+.family-tree-viewport::before,
+.family-tree-viewport::after {
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  content: "";
+  pointer-events: none;
+}
+
+.family-tree-viewport::before {
+  background:
+    linear-gradient(90deg, #f6f7f5 0%, rgba(246, 247, 245, 0) 100%) left top / 34px 100% no-repeat,
+    linear-gradient(180deg, #f6f7f5 0%, rgba(246, 247, 245, 0) 100%) left top / 100% 30px no-repeat;
+}
+
+.family-tree-viewport::after {
+  background:
+    linear-gradient(270deg, #f6f7f5 0%, rgba(246, 247, 245, 0) 100%) right top / 34px 100% no-repeat,
+    linear-gradient(0deg, #f6f7f5 0%, rgba(246, 247, 245, 0) 100%) left bottom / 100% 38px no-repeat;
+}
+
+.family-tree-controls-row {
+  display: flex;
+  justify-content: flex-end;
+  width: 100%;
+  margin-top: 8px;
+}
+
+.family-tree-viewport-controls {
+  position: static;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  border: 1px solid rgba(224, 230, 222, 0.95);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 3px 12px rgba(40, 62, 45, 0.08);
+  backdrop-filter: blur(6px);
+  cursor: default;
+}
+
+.family-tree-board {
+  position: absolute;
+  top: 30px;
+  left: 50%;
+  display: flex;
+  width: max-content;
+  min-height: 300px;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 28px 34px;
+  transform: translate(calc(-50% + var(--tree-offset-x, 0px)), var(--tree-offset-y, 0px)) scale(var(--tree-zoom, 1));
+  transform-origin: center top;
+  will-change: transform;
+  isolation: isolate;
+}
+
+.family-tree-connectors {
+  position: absolute;
+  z-index: 0;
+  top: 0;
+  left: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.family-tree-connector-path {
+  fill: none;
+  stroke: #9caf9d;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.family-tree-parent-generation,
+.family-tree-children-generation,
+.family-tree-other-generation {
+  display: flex;
+  justify-content: center;
+  width: max-content;
+}
+
+.family-tree-parent-generation {
+  flex-direction: column;
+  align-items: center;
+}
+
+.family-tree-parent-pair {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 62px;
+}
+
+
+.family-tree-children-generation {
+  position: relative;
+  align-items: flex-start;
+  gap: 22px;
+  margin-top: 18px;
+  padding-top: 25px;
+}
+
+/* The parent stem is anchored to the sibling line's centre, so the join stays continuous. */
+
+/* The sibling line begins and ends at the outside children's centres. */
+
+.family-tree-person-card {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 0 0 205px;
+  align-items: center;
+  gap: 12px;
+  width: 205px;
+  min-height: 76px;
+  padding: 12px 14px;
+  border: 1px solid #e4e9e2;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(40, 62, 45, 0.05);
+}
+
+
+.family-tree-person-avatar {
+  display: flex;
+  flex: 0 0 42px;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #eaf0e8;
+  color: #45634d;
+  font-size: 19px;
+}
+
+.family-tree-person-details {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.family-tree-person-details strong {
+  overflow: hidden;
+  color: #34453a;
+  font-size: 14px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.family-tree-person-details span {
+  color: #849087;
+  font-size: 11px;
+}
+
+.family-tree-other-generation {
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 30px;
+}
+
+.family-tree-state-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 28px;
+  border: 1px solid #e8ebe5;
+  border-radius: 14px;
+  background: #fff;
+  color: #718076;
+  font-size: 14px;
+}
+
+.family-tree-error strong {
+  color: #8d5149;
+}
+
+.family-tree-next-step {
+  margin: 12px 2px 0;
+  color: #849087;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+@media (max-width: 650px) {
+  .family-tree-page-header {
+    margin-bottom: 14px;
+  }
+
+  .family-tree-page-header p {
+    max-width: 34rem;
+    line-height: 1.45;
+  }
+
+  .family-tree-viewport-controls {
+    gap: 7px;
+    padding: 6px 7px;
+  }
+
+  .family-tree-zoom-control {
+    gap: 5px;
+  }
+
+  .family-tree-zoom-control input {
+    width: 76px;
+  }
+
+  .family-tree-center-button {
+    padding: 6px 8px;
+    font-size: 11px;
+  }
+
+  .family-tree-intro-row {
+    align-items: flex-start;
+    padding: 12px 13px;
+  }
+
+  .family-tree-viewport {
+    height: 360px;
+    margin-right: -2px;
+    margin-left: -2px;
+    width: calc(100% + 4px);
+  }
+
+  .family-tree-board {
+    top: 24px;
+    padding-right: 20px;
+    padding-left: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .family-tree-board {
+    transition: transform 80ms ease-out;
+  }
+}
+
+/* One SVG coordinate space contains both the connectors and the person cards. */
+.family-tree-svg-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+}
+
+.family-tree-svg-connectors {
+  pointer-events: none;
+}
+
+.family-tree-svg-people {
+  pointer-events: none;
+}
+
+.family-tree-svg-people foreignObject {
+  overflow: visible;
+}
+
+.family-tree-svg-people .family-tree-person-card {
+  box-sizing: border-box;
+  width: 205px;
+  height: 76px;
+  min-height: 76px;
+  pointer-events: auto;
+}

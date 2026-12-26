@@ -44,6 +44,20 @@ function isMultiDayEvent(event) {
   return Boolean(event.end_date && event.end_date > event.start_date);
 }
 
+function compareSingleDayEvents(a, b) {
+  // All-day events appear before timed events. Timed events are chronological.
+  const allDayOrder = Number(Boolean(b.is_all_day)) - Number(Boolean(a.is_all_day));
+  if (allDayOrder !== 0) return allDayOrder;
+
+  if (!a.is_all_day && !b.is_all_day) {
+    const timeOrder = (a.start_time || "").localeCompare(b.start_time || "");
+    if (timeOrder !== 0) return timeOrder;
+  }
+
+  return (a.title || "").localeCompare(b.title || "") ||
+    String(a.id || "").localeCompare(String(b.id || ""));
+}
+
 function buildMultiDayWeekRows(events, calendarDays) {
   return Array.from({ length: 6 }, (_, weekIndex) => {
     const weekDays = calendarDays.slice(weekIndex * 7, weekIndex * 7 + 7);
@@ -548,12 +562,21 @@ function FamilyCalendar({ householdId, userId }) {
 
                     return (
                       <div className="calendar-week-row" key={weekIndex}>
-                        {weekDays.map((day) => {
+                        {weekDays.map((day, dayColumn) => {
                           const key = dateKey(day);
                           const dayEvents = eventsByDate.get(key) || [];
-                          const singleDayEvents = dayEvents.filter(
-                            (item) => !isMultiDayEvent(item)
-                          );
+                          const singleDayEvents = dayEvents
+                            .filter((item) => !isMultiDayEvent(item))
+                            .sort(compareSingleDayEvents);
+                          const dayMultiDayLaneCount = weekLayout.segments
+                            .filter((segment) =>
+                              dayColumn >= segment.startColumn &&
+                              dayColumn < segment.startColumn + segment.span
+                            )
+                            .reduce(
+                              (count, segment) => Math.max(count, segment.lane + 1),
+                              0
+                            );
                           const isOutside =
                             day.getMonth() !== visibleMonth.getMonth();
                           const isToday = key === dateKey(new Date());
@@ -575,13 +598,13 @@ function FamilyCalendar({ householdId, userId }) {
                                   : ""
                               }`}
                               style={{
-                                "--multi-day-lane-count": weekLayout.laneCount,
+                                "--multi-day-lane-count": dayMultiDayLaneCount,
                               }}
                             >
                               <span className="calendar-day-number">
                                 {day.getDate()}
                               </span>
-                              {weekLayout.laneCount > 0 && (
+                              {dayMultiDayLaneCount > 0 && (
                                 <span className="calendar-multiday-spacer" />
                               )}
 
@@ -642,6 +665,10 @@ function FamilyCalendar({ householdId, userId }) {
                                   } ${segment.endsAtEvent ? "ends-event" : ""}`}
                                   style={{
                                     gridColumn: `${segment.startColumn + 1} / span ${segment.span}`,
+                                    // Keep normal insets at real event boundaries, but let
+                                    // continuing segments reach the calendar week edges.
+                                    marginLeft: segment.startColumn === 0 && !segment.startsAtEvent ? 0 : 8,
+                                    marginRight: segment.startColumn + segment.span === 7 && !segment.endsAtEvent ? 0 : 8,
                                     "--event-lane": segment.lane,
                                     backgroundColor: `${color}38`,
                                     borderLeft: segment.startsAtEvent

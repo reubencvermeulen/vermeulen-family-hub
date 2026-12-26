@@ -193,10 +193,15 @@ export const calendarStyles = `
   grid-row: 1;
   align-self: start;
   min-width: 0;
-  margin-top: calc(33px + var(--event-lane) * 21px);
-  height: 18px;
+  /* Align the bar with the first normal event chip. The per-day spacer
+     moves single-day events below this bar when both occur on one date. */
+  margin-top: calc(36px + var(--event-lane) * 22px);
+  margin-left: 8px;
+  margin-right: 8px;
+  box-sizing: border-box;
+  height: 19px;
   overflow: hidden;
-  padding: 2px 5px;
+  padding: 3px 5px;
   border-radius: 0;
   font-size: 10px;
   font-weight: 600;
@@ -205,19 +210,22 @@ export const calendarStyles = `
   white-space: nowrap;
 }
 .calendar-multiday-bar.starts-event {
-  margin-left: 5px;
   border-radius: 5px 0 0 5px;
 }
 
 .calendar-multiday-bar.ends-event {
-  margin-right: 5px;
   border-radius: 0 5px 5px 0;
+}
+
+/* A segment that both starts and ends in this week needs both rounded ends. */
+.calendar-multiday-bar.starts-event.ends-event {
+  border-radius: 5px;
 }
 
 .calendar-multiday-spacer {
   display: block;
   flex: 0 0 auto;
-  height: calc(var(--multi-day-lane-count, 0) * 21px);
+  height: calc(var(--multi-day-lane-count, 0) * 22px);
 }
 
 .calendar-weekday {
@@ -703,6 +711,12 @@ export const calendarStyles = `
   .calendar-day.selected {
     padding: 4px;
   }
+
+  .calendar-multiday-bar {
+    margin-top: calc(33px + var(--event-lane) * 22px);
+    margin-left: 5px;
+    margin-right: 5px;
+  }
 }
 
 @media (max-width: 650px) {
@@ -778,12 +792,13 @@ export const calendarStyles = `
     font-size: 8px;
   }
 
-  .calendar-multiday-bar.starts-event {
+  .calendar-multiday-bar {
+    margin-top: calc(28px + var(--event-lane) * 22px);
     margin-left: 3px;
-  }
-
-  .calendar-multiday-bar.ends-event {
     margin-right: 3px;
+    height: 15px;
+    padding: 2px 3px;
+    line-height: 10px;
   }
 
   .calendar-weekday {
